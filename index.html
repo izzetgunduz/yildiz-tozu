@@ -217,14 +217,14 @@
   </div>
 </main>
 
-<audio id="music" src="music.mp3" loop preload="auto" playsinline></audio>
+<audio id="music" src="music.mp3?v=2" loop preload="auto" playsinline></audio>
 
 <script>
 (function () {
   'use strict';
 
   /* ───────── Ayarlar ───────── */
-  var VOLUME = 0.6;
+  var VOLUME = 0.85;
   var T = {                     // saniye
     stems: 0.9, stemDur: 2.6,   // dallar çizilir
     bow: 2.9, bowDur: 1.5,      // kurdele
@@ -1419,30 +1419,27 @@
   /* ───────── Müzik ───────── */
   var wantSound = true;
   function setVolume(v) { try { music.volume = v; } catch (e) {} }
+  // iPhone'da yandaki sessiz tuşu açık olsa da müzik duyulsun (destekleyen sürümlerde)
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+  function showSound(on) {
+    soundBtn.classList.toggle('muted', !on);
+    soundBtn.setAttribute('aria-label', on ? 'Sesi kapat' : 'Sesi aç');
+  }
   function playMusic() {
     if (!wantSound) return;
+    if (music.error) music.load();               // yarım kalan indirmeyi baştan dene
     var p;
     try { p = music.play(); } catch (e) { return; }
-    if (p && p.catch) p.catch(function () {
-      if (music.error) soundBtn.hidden = true;   // music.mp3 yoksa sayfa sessiz devam eder
-    });
+    if (p && p.catch) p.catch(function () { if (wantSound && music.paused) showSound(false); });
   }
-  function fadeIn() {
-    var t0 = Date.now();
-    var id = setInterval(function () {
-      var k = clamp((Date.now() - t0) / 1200);
-      setVolume(VOLUME * k);
-      if (k >= 1) clearInterval(id);
-    }, 60);
-  }
-  music.addEventListener('playing', function () { soundBtn.hidden = false; });
+  music.addEventListener('playing', function () { showSound(true); });
 
   soundBtn.addEventListener('click', function (e) {
     e.stopPropagation();
+    if (wantSound && music.paused) { playMusic(); return; }   // henüz başlamadıysa başlat
     wantSound = !wantSound;
     music.muted = !wantSound;
-    soundBtn.classList.toggle('muted', !wantSound);
-    soundBtn.setAttribute('aria-label', wantSound ? 'Sesi kapat' : 'Sesi aç');
+    showSound(wantSound);
     if (wantSound && music.paused) playMusic();
   });
   // Tarayıcı ilk çalmayı engellerse sonraki dokunuşta yeniden dene
@@ -1476,9 +1473,8 @@
     e.stopPropagation();
     if (opened) return;
     opened = true;
-    setVolume(0);
+    setVolume(VOLUME);
     playMusic();                 // dokunuşun içinde: tarayıcılar sesi ancak böyle açar
-    fadeIn();
     stage.classList.add('opened');
   });
   $('intro').addEventListener('click', function (e) {
