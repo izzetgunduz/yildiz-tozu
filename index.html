@@ -1,0 +1,1507 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Yılbaşı hediyen 🌸</title>
+<meta property="og:title" content="Yılbaşı hediyen 🌸">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#060913">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='88'>🌸</text></svg>">
+<style>
+  :root {
+    --night: #060913;
+    --cream: #fbeee6;
+    --blush: #f3b9cb;
+    --muted: #cdbfca;
+    --mono: ui-monospace, "SF Mono", Menlo, "Roboto Mono", "Cascadia Mono", Consolas, "DejaVu Sans Mono", monospace;
+    --safe-t: env(safe-area-inset-top, 0px);
+    --safe-r: env(safe-area-inset-right, 0px);
+    --safe-b: env(safe-area-inset-bottom, 0px);
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html, body {
+    width: 100%; height: 100%;
+    overflow: hidden;
+    background: var(--night);
+    overscroll-behavior: none;
+  }
+  body {
+    position: fixed; inset: 0;
+    font-family: var(--mono);
+    color: var(--cream);
+    -webkit-font-smoothing: antialiased;
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-user-select: none; user-select: none;
+  }
+  #stage {
+    position: relative;
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+    touch-action: none;
+  }
+  canvas {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    display: block;
+    animation: dusk 2.4s ease both;
+  }
+  @keyframes dusk { from { opacity: 0; } }
+
+  /* Kapı: ilk dokunuş müziği ve bahçeyi birlikte başlatır */
+  #gate {
+    position: absolute; inset: 0; z-index: 5;
+    display: grid; place-items: center;
+    padding: 24px;
+    background: radial-gradient(120% 80% at 50% 45%, #0d1430 0%, #070a17 60%, #05070f 100%);
+    cursor: pointer;
+    transition: opacity 1.5s ease, visibility 0s linear 1.5s;
+  }
+  #gate > div { text-align: center; }
+  .hint {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    margin-top: 26px;
+    font-size: 13px; line-height: 1.5;
+    color: #b9a9bd;
+    opacity: 0; animation: hint 1.6s ease 1s forwards;
+  }
+  .hint svg { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  @keyframes hint { to { opacity: 1; } }
+  .opened #gate { opacity: 0; visibility: hidden; pointer-events: none; }
+
+  /* Giriş ekranı */
+  #intro {
+    position: absolute; inset: 0; z-index: 3;
+    display: flex; flex-direction: column; align-items: center;
+    padding: var(--ty, 45vh) 24px 24px;
+    text-align: center;
+    cursor: pointer;
+    transition: opacity .7s ease, visibility 0s linear .7s;
+  }
+  .started #intro { opacity: 0; visibility: hidden; pointer-events: none; }
+  /* Yazıyı ateşböcekleri çiziyor; başlık ekran okuyucular için */
+  #intro h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  #intro p {
+    font-size: clamp(14px, 4.1vw, 18px); line-height: 1.6;
+    color: #f6e6e4;
+    text-shadow: 0 0 18px rgba(10, 12, 36, .9), 0 1px 3px rgba(10, 12, 36, .8);
+    opacity: 0; transform: translateY(8px);
+    transition: opacity 1.5s ease, transform 1.7s cubic-bezier(.2, .7, .2, 1);
+  }
+  .greet #intro p { opacity: 1; transform: none; }
+  .pill {
+    position: relative;
+    min-height: 54px;
+    padding: 16px clamp(16px, 6vw, 28px);
+    white-space: nowrap;
+    border: 1px solid rgba(243, 185, 203, .42);
+    border-radius: 999px;
+    background: rgba(18, 18, 48, .5);
+    color: var(--cream);
+    font: 400 clamp(13px, 3.85vw, 15px)/1.4 var(--mono);
+    cursor: pointer;
+    transition: opacity 1.1s ease, background .3s ease, border-color .3s ease;
+  }
+  #open {
+    margin-top: clamp(14px, 3.2vh, 30px);
+    opacity: 0; visibility: hidden;
+  }
+  .ready #open { opacity: 1; visibility: visible; }
+  .started #open { visibility: hidden; }
+  /* Nabız: yalnızca opacity/transform, telefonda akıcı kalsın */
+  .pill::before {
+    content: ""; position: absolute; inset: -1px; z-index: -1;
+    border-radius: inherit;
+    box-shadow: 0 0 34px 4px rgba(240, 140, 172, .42), inset 0 0 18px rgba(240, 140, 172, .22);
+    animation: pulse 3.2s ease-in-out infinite;
+  }
+  .pill:hover { background: rgba(60, 40, 84, .6); border-color: rgba(243, 185, 203, .7); }
+  .pill:active { background: rgba(84, 52, 100, .7); }
+  @keyframes pulse {
+    0%, 100% { opacity: .25; transform: scale(1); }
+    50%      { opacity: 1;   transform: scale(1.025); }
+  }
+
+  /* Ses düğmesi */
+  #sound {
+    position: absolute; z-index: 4;
+    top: calc(10px + var(--safe-t)); right: calc(10px + var(--safe-r));
+    width: 44px; height: 44px;
+    display: grid; place-items: center;
+    border: 0; border-radius: 50%;
+    background: none;
+    color: var(--cream);
+    cursor: pointer;
+    opacity: 0; visibility: hidden;
+    transition: opacity 1.2s ease 1.6s, visibility 0s linear 1.6s;
+  }
+  .opened #sound { opacity: .68; visibility: visible; }
+  .opened #sound:hover { opacity: 1; transition-delay: 0s; transition-duration: .2s; }
+  #sound[hidden] { display: none; }
+  #sound svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  #sound .off { display: none; }
+  #sound.muted .on { display: none; }
+  #sound.muted .off { display: inline; }
+
+  button:focus-visible { outline: 2px solid var(--blush); outline-offset: 4px; }
+
+  /* Mesaj: başlığı ateşböcekleri yazar, cümle altında belirir */
+  #message {
+    position: absolute; z-index: 1;
+    left: 0; right: 0; top: var(--my, 45vh);
+    padding: 0 26px;
+    text-align: center;
+    pointer-events: none;
+  }
+  #message h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  #message p {
+    max-width: 40ch;
+    margin: 0 auto;
+    font-size: clamp(13.5px, 3.7vw, 16px);
+    line-height: 1.65;
+    color: #f6e6e4;
+    text-wrap: balance;
+    text-shadow: 0 0 18px rgba(10, 12, 36, .95), 0 1px 3px rgba(10, 12, 36, .85);
+    opacity: 0; visibility: hidden;
+    transform: translateY(10px);
+    transition: opacity 2.2s ease, transform 2.4s cubic-bezier(.2, .7, .2, 1), visibility 0s;
+  }
+  #message.show p { opacity: 1; visibility: visible; transform: none; }
+
+  /* Yan çevrilmiş telefon: mesaj buketin yanında */
+  @media (orientation: landscape) and (max-height: 520px) {
+    #message { left: 50%; padding: 0 14px; }
+    #open { margin-top: 10px; min-height: 46px; padding-block: 11px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pill::before { animation: none; opacity: .6; }
+    #message p { transform: none; }
+  }
+</style>
+</head>
+<body>
+<main id="stage">
+  <canvas id="sky" aria-hidden="true"></canvas>
+  <canvas id="scene" aria-hidden="true"></canvas>
+
+  <div id="message">
+    <h1>Mutlu Yıllar Kevser</h1>
+    <p>Bu bahçeyi senin için yaptım. Yeni yılda yüzünü güldüren şeyler hep çok olsun. Kötü bir günün olursa da gel, çiçeklerin burada.</p>
+  </div>
+
+  <button id="sound" type="button" aria-label="Sesi kapat">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/>
+      <path class="on" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/>
+      <path class="off" d="M16 9.5l5 5M21 9.5l-5 5"/>
+    </svg>
+  </button>
+
+  <div id="intro">
+    <h2>Merhaba Kevser</h2>
+    <p>bu sana Enes'ten bir hediye</p>
+    <button id="open" class="pill" type="button">Hediyeni görmek için dokun 🌸</button>
+  </div>
+
+  <div id="gate">
+    <div>
+      <button class="pill" type="button">Yılbaşı hediyen için tıkla 🌸</button>
+      <p class="hint">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/></svg>
+        Sesini açarsan daha güzel
+      </p>
+    </div>
+  </div>
+</main>
+
+<audio id="music" src="music.mp3" loop preload="auto" playsinline></audio>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ───────── Ayarlar ───────── */
+  var VOLUME = 0.6;
+  var T = {                     // saniye
+    stems: 0.9, stemDur: 2.6,   // dallar çizilir
+    bow: 2.9, bowDur: 1.5,      // kurdele
+    bloom: 3.3, bloomSpan: 3.6, bloomDur: 1.7, // çiçekler açılır
+    petals: 5.2,                // yapraklar süzülmeye başlar
+    finale: 10                  // rüzgâr çıkar, bahçe geri gelir
+  };
+
+  var TAU = Math.PI * 2;
+  var $ = function (id) { return document.getElementById(id); };
+  var stage = $('stage'), sky = $('sky'), scene = $('scene');
+  var message = $('message'), music = $('music'), soundBtn = $('sound');
+  var g = scene.getContext('2d');
+  var calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function seeded(s) {          // her açılışta aynı buket
+    return function () {
+      s |= 0; s = s + 0x6D2B79F5 | 0;
+      var t = Math.imul(s ^ s >>> 15, 1 | s);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+  function clamp(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
+  function lerp(a, b, t) { return a + (b - a) * t; }
+  function easeOut(t) { return 1 - Math.pow(1 - t, 3); }
+  function easeInOut(t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+  function makeCanvas(w, h) {
+    var c = document.createElement('canvas');
+    c.width = Math.max(1, Math.ceil(w)); c.height = Math.max(1, Math.ceil(h));
+    return c;
+  }
+  function bez(a, b, c, d, t) {
+    var u = 1 - t;
+    return u * u * u * a + 3 * u * u * t * b + 3 * u * t * t * c + t * t * t * d;
+  }
+
+  /* ───────── Buket geometrisi ─────────
+     Birim uzay: kurdele düğümü (0,0), yukarı negatif y. */
+  var flowers = [], stems = [], buds = [];
+  (function build() {
+    var rnd = seeded(27), i, a, r;
+    var N = 37, cx = 0.01, cy = -0.69;
+
+    for (i = 0; i < N; i++) {
+      a = i * 2.39996 + 0.6;
+      r = Math.sqrt((i + 0.35) / N);
+      flowers.push({
+        x: cx + Math.cos(a) * r * 0.385 + (rnd() - .5) * .025,
+        y: cy + Math.sin(a) * r * 0.345 + (rnd() - .5) * .025,
+        size: lerp(0.118, 0.080, r) * (0.90 + rnd() * .24),
+        rot: rnd() * TAU,
+        tilt: a, squash: lerp(1, 0.74, r * r),
+        kind: r < .5 ? [0, 1, 0, 2][i % 4] : [3, 0, 1, 3, 0][i % 5],
+        depth: r, z: r + rnd() * .9, at: r * .82 + rnd() * .18, seed: rnd() * TAU
+      });
+    }
+
+    function stem(tx, ty, width, delay, bend) {
+      var ox = tx * .07 + (rnd() - .5) * .018;
+      var foot = -tx * .24 + (rnd() - .5) * .035, fy = .33 + rnd() * .045;
+      var p = [], k, t;
+      for (k = 0; k <= 7; k++) {
+        t = k / 7;
+        p.push([bez(foot, foot * .6, ox, ox, t), lerp(fy, 0, t)]);
+      }
+      for (k = 1; k <= 22; k++) {
+        t = k / 22;
+        p.push([
+          bez(ox, ox + tx * .10, tx * (.86 + bend), tx, t),
+          bez(0, -.24, ty * .62, ty, t)
+        ]);
+      }
+      var s = { p: p, w: width, delay: delay, seed: rnd() * TAU };
+      stems.push(s);
+      return s;
+    }
+
+    // Kubbedeki çiçeklere giden ince dallar
+    for (i = 4; i < N; i += 2) {
+      stem(flowers[i].x, flowers[i].y, .0062 + rnd() * .003, rnd() * .25, (rnd() - .5) * .3);
+    }
+
+    // Kubbenin dışına uzanan, tomurcuklu sakura dalları
+    [[-.50, -.97, .1], [-.20, -1.17, -.15], [.24, -1.15, .2], [.51, -.95, 0], [.545, -.58, .12], [-.545, -.60, .1]]
+      .forEach(function (b, n) {
+        var s = stem(b[0], b[1], .0095, .05 + n * .05, b[2]);
+        var last = s.p.length - 1;
+        [[last, 0], [last - 2, 1], [last - 4, -1], [last - 6, 1]].forEach(function (q, j) {
+          var pt = s.p[q[0]], pr = s.p[q[0] - 1];
+          var ang = Math.atan2(pt[1] - pr[1], pt[0] - pr[0]) + q[1] * (.75 + rnd() * .3);
+          var len = q[1] ? .045 + rnd() * .03 : 0;
+          var ex = pt[0] + Math.cos(ang) * len, ey = pt[1] + Math.sin(ang) * len;
+          if (len) stems.push({
+            p: [[pt[0], pt[1]], [lerp(pt[0], ex, .5), lerp(pt[1], ey, .5) - .006], [ex, ey]],
+            w: .0042, delay: .95, quick: true, seed: s.seed
+          });
+          if ((j + n) % 3 === 1 || j === 3) {
+            flowers.push({
+              x: ex, y: ey, size: .058 + rnd() * .016, rot: rnd() * TAU, tilt: ang,
+              squash: .84, kind: [3, 1, 0][(n + j) % 3], depth: 1, z: 3, at: .72 + rnd() * .28, seed: rnd() * TAU
+            });
+          } else {
+            buds.push({ x: ex, y: ey, ang: ang + Math.PI / 2, size: .034 + rnd() * .01, at: .5 + rnd() * .4 });
+          }
+        });
+      });
+
+    flowers.sort(function (a, b) { return b.z - a.z; }); // kenardakiler genelde altta
+  })();
+
+  /* ───────── Çiçek çizimleri (bir kez çizilir, sonra damga gibi kullanılır) ───────── */
+  var KINDS = [
+    { base: '#a92f60', mid: '#e388a8', tip: '#f8d3dc', edge: '#fff0f2' }, // pembe
+    { base: '#c25a77', mid: '#efb4bf', tip: '#fbe6df', edge: '#fffaf3' }, // açık pembe
+    { base: '#c98079', mid: '#f2d3c6', tip: '#fff3e6', edge: '#fffdf6' }, // krem
+    { base: '#8e2450', mid: '#cf6a90', tip: '#f0b3c6', edge: '#ffdfe7' }  // koyu pembe
+  ];
+  var petalSpr = [], flowerSpr = [], centerSpr = [], glowSpr, spriteR = 0;
+
+  function petalPath(c, L) {
+    c.beginPath();
+    c.moveTo(0, 0);
+    c.bezierCurveTo(-.15 * L, -.10 * L, -.50 * L, -.40 * L, -.45 * L, -.70 * L);
+    c.bezierCurveTo(-.41 * L, -.90 * L, -.24 * L, -1.02 * L, -.14 * L, -.995 * L);
+    c.bezierCurveTo(-.07 * L, -.975 * L, -.03 * L, -.92 * L, 0, -.855 * L);
+    c.bezierCurveTo(.03 * L, -.92 * L, .07 * L, -.975 * L, .14 * L, -.995 * L);
+    c.bezierCurveTo(.24 * L, -1.02 * L, .41 * L, -.90 * L, .45 * L, -.70 * L);
+    c.bezierCurveTo(.50 * L, -.40 * L, .15 * L, -.10 * L, 0, 0);
+    c.closePath();
+  }
+
+  function drawPetal(kind, L, seed) {
+    var pad = Math.ceil(L * .14), c = makeCanvas(L * 1.0 + pad * 2, L * 1.04 + pad * 2);
+    var x = c.getContext('2d'), rnd = seeded(seed), k = KINDS[kind], i, a, d, u;
+    c.ox = c.width / 2; c.oy = c.height - pad;
+    x.translate(c.ox, c.oy);
+
+    var gr = x.createLinearGradient(0, 0, 0, -L);
+    gr.addColorStop(0, k.base); gr.addColorStop(.48, k.mid); gr.addColorStop(1, k.tip);
+    petalPath(x, L);
+    x.globalAlpha = .9; x.fillStyle = gr; x.fill();
+
+    x.save();
+    petalPath(x, L); x.clip();
+    // içe doğru hafif gölge: yaprak düz durmasın
+    var sh = x.createRadialGradient(0, -L * .62, L * .05, 0, -L * .55, L * .62);
+    sh.addColorStop(0, 'rgba(70,14,48,0)'); sh.addColorStop(1, 'rgba(70,14,48,.42)');
+    x.globalAlpha = 1; x.fillStyle = sh; x.fillRect(-L, -L * 1.1, L * 2, L * 1.2);
+    // damarlar
+    x.strokeStyle = k.edge; x.lineWidth = Math.max(.5, L * .006);
+    for (i = -3; i <= 3; i++) {
+      x.globalAlpha = .26 - Math.abs(i) * .04;
+      x.beginPath(); x.moveTo(0, 0);
+      x.quadraticCurveTo(i * .10 * L, -.42 * L, i * .125 * L, -(.90 - Math.abs(i) * .045) * L);
+      x.stroke();
+    }
+    // nokta dokusu
+    x.fillStyle = k.edge;
+    for (i = 0; i < 120; i++) {
+      u = Math.sqrt(rnd()); a = (rnd() - .5) * 1.25; d = u * L;
+      x.globalAlpha = .12 + .6 * u * rnd();
+      x.beginPath(); x.arc(Math.sin(a) * d, -Math.cos(a) * d, L * (.004 + rnd() * .006), 0, TAU); x.fill();
+    }
+    x.restore();
+
+    // ışıklı ince kontur
+    petalPath(x, L);
+    x.globalAlpha = .9; x.strokeStyle = k.edge; x.lineWidth = Math.max(.7, L * .014);
+    x.shadowColor = 'rgba(255,176,202,.9)'; x.shadowBlur = L * .09;
+    x.stroke();
+    return c;
+  }
+
+  function drawCenter(x, R, kind, rnd) {
+    var i, a, d, k = KINDS[kind];
+    var gr = x.createRadialGradient(0, 0, 0, 0, 0, R * .34);
+    gr.addColorStop(0, k.base); gr.addColorStop(.5, 'rgba(142,36,80,.45)'); gr.addColorStop(1, 'rgba(142,36,80,0)');
+    x.fillStyle = gr; x.beginPath(); x.arc(0, 0, R * .34, 0, TAU); x.fill();
+    for (i = 0; i < 17; i++) {
+      a = i / 17 * TAU + rnd() * .2; d = R * (.17 + rnd() * .15);
+      x.strokeStyle = 'rgba(255,226,214,.6)'; x.lineWidth = Math.max(.5, R * .009);
+      x.beginPath(); x.moveTo(0, 0); x.lineTo(Math.cos(a) * d, Math.sin(a) * d); x.stroke();
+      x.fillStyle = '#ffe3b0';
+      x.beginPath(); x.arc(Math.cos(a) * d, Math.sin(a) * d, Math.max(.7, R * .021), 0, TAU); x.fill();
+    }
+    x.fillStyle = '#f6c98f';
+    x.beginPath(); x.arc(0, 0, R * .035, 0, TAU); x.fill();
+  }
+
+  function buildSprites(R) {
+    spriteR = R; petalSpr = []; flowerSpr = []; centerSpr = [];
+    for (var k = 0; k < KINDS.length; k++) {
+      var p = drawPetal(k, R, 90 + k);
+      petalSpr.push(p);
+      var cc = makeCanvas(R * .8, R * .8), cx = cc.getContext('2d');
+      cx.translate(cc.width / 2, cc.height / 2);
+      drawCenter(cx, R, k, seeded(31 + k));
+      centerSpr.push(cc);
+      var size = R * 2.7, c = makeCanvas(size, size), x = c.getContext('2d');
+      x.translate(size / 2, size / 2);
+      paintFlower(x, k, R, 1);
+      flowerSpr.push(c);
+    }
+    glowSpr = makeCanvas(128, 128);
+    var q = glowSpr.getContext('2d'), gr = q.createRadialGradient(64, 64, 0, 64, 64, 64);
+    gr.addColorStop(0, 'rgba(255,196,214,.75)'); gr.addColorStop(.35, 'rgba(244,138,172,.26)'); gr.addColorStop(1, 'rgba(244,138,172,0)');
+    q.fillStyle = gr; q.fillRect(0, 0, 128, 128);
+  }
+
+  // open: 0 tomurcuk → 1 tam açık
+  function paintFlower(x, kind, R, open) {
+    var p = petalSpr[kind], s = R / spriteR, i, m = centerSpr[kind], z = s * lerp(.4, 1, open);
+    var sh = x.createRadialGradient(0, 0, R * .3, 0, 0, R * 1.25);
+    sh.addColorStop(0, 'rgba(20,6,26,' + (.55 * open) + ')'); sh.addColorStop(1, 'rgba(20,6,26,0)');
+    x.fillStyle = sh; x.beginPath(); x.arc(0, 0, R * 1.25, 0, TAU); x.fill();
+    for (i = 0; i < 5; i++) {
+      x.save();
+      x.rotate(i * TAU / 5 - (1 - open) * .7);
+      x.scale(s * lerp(.28, 1, open), s * lerp(.35, 1, open));
+      x.drawImage(p, -p.ox, -p.oy);
+      x.restore();
+    }
+    x.drawImage(m, -m.width * z / 2, -m.height * z / 2, m.width * z, m.height * z);
+  }
+
+  /* ───────── Yerleşim ───────── */
+  var W = 0, H = 0, D = 1, S = 1, OX = 0, OY = 0, A0 = {}, A1 = {}, msgBot = 1e9, twinkles = [], msgTop = 1e9, Q = 1;
+
+  function sizeScene() {
+    scene.width = Math.round(W * D * Q); scene.height = Math.round(H * D * Q);
+  }
+  function layout() {
+    var w = stage.clientWidth, h = stage.clientHeight;
+    if (!w || !h) return;
+    W = w; H = h;
+    D = Math.min(Math.max(window.devicePixelRatio || 1, 1.5), 3, Math.sqrt(4.6e6 / (W * H)));
+    sizeScene();
+
+    var side = W > H && H <= 520;           // yan çevrilmiş telefon
+    var availW = side ? W * .5 : W;
+    var top = side ? 10 : Math.max(18, H * .035);
+    var availH = side ? H - 20 : H - Math.min(150, H * .2) - top - 20;
+    S = Math.min(availH / 1.66, availW * .95 / 1.24, 470);
+    OX = side ? W * .27 : W / 2;
+    OY = top + (availH - S * 1.66) / 2 + S * 1.25;
+    A0 = { s: S, x: OX, y: OY };
+
+    var R = .125 * S * D;
+    if (!spriteR || Math.abs(R / spriteR - 1) > .06) buildSprites(R);
+    paintSky();
+    if (gardenOn) {
+      if (!plants.length) bakeGarden();
+      buildText(SCRIPT, '--ty', false);
+    }
+    buildField();
+    placeFinale(side);
+    if (fin) { buildText(SCRIPT2, '--my', true); }
+  }
+
+  function paintSky() {
+    sky.width = Math.round(W * D); sky.height = Math.round(H * D);
+    var c = sky.getContext('2d'), rnd = seeded(11), i;
+    c.setTransform(D, 0, 0, D, 0, 0);
+
+    var bg = c.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, '#0b1430'); bg.addColorStop(.5, '#080d20'); bg.addColorStop(1, '#05070f');
+    c.fillStyle = bg; c.fillRect(0, 0, W, H);
+
+    var r = S * .165;
+    var mx = Math.max(r + 14, OX - S * .40), my = Math.max(r + 16, OY - S * 1.0);
+
+    // ay ışığı halesi
+    var far = Math.max(W, H) * .78;
+    var halo = c.createRadialGradient(mx, my, r * .6, mx, my, far);
+    halo.addColorStop(0, 'rgba(214,204,232,.40)'); halo.addColorStop(.12, 'rgba(168,160,212,.21)');
+    halo.addColorStop(.38, 'rgba(104,112,178,.09)'); halo.addColorStop(1, 'rgba(60,76,140,0)');
+    c.fillStyle = halo; c.fillRect(0, 0, W, H);
+
+    // yıldızlar
+    twinkles = [];
+    var n = Math.round(Math.min(150, W * H / 4200));
+    for (i = 0; i < n; i++) {
+      var x = rnd() * W, y = Math.pow(rnd(), 1.3) * H, q = .35 + rnd() * .75, al = .15 + rnd() * .5;
+      if (Math.hypot(x - mx, y - my) < r * 1.25) continue;
+      if (i % 6 === 0) { twinkles.push({ x: x, y: y, r: q + .25, s: rnd() * TAU, v: .5 + rnd() * .7 }); continue; }
+      c.fillStyle = 'rgba(233,229,246,' + al + ')';
+      c.beginPath(); c.arc(x, y, q, 0, TAU); c.fill();
+    }
+
+    // ay: ayrı çizilir ki ufuktan doğabilsin
+    moonAt = { x: mx, y: my, r: r };
+    var mz = r * 5;
+    moonSpr = makeCanvas(mz * D, mz * D);
+    var sc0 = c, mx0 = mx, my0 = my; c = moonSpr.getContext('2d'); mx = my = mz / 2;
+    c.setTransform(D, 0, 0, D, 0, 0);
+    c.save();
+    c.shadowColor = 'rgba(244,232,226,.55)'; c.shadowBlur = r * .7 * D;
+    var disc = c.createRadialGradient(mx - r * .35, my - r * .35, r * .1, mx, my, r * 1.05);
+    disc.addColorStop(0, '#f8efe4'); disc.addColorStop(.6, '#e2d6d2'); disc.addColorStop(1, '#a89db0');
+    c.fillStyle = disc; c.beginPath(); c.arc(mx, my, r, 0, TAU); c.fill();
+    c.restore();
+    c.save();
+    c.beginPath(); c.arc(mx, my, r, 0, TAU); c.clip();
+    [[-.38, -.34, .46], [-.10, -.50, .34], [-.52, .02, .36], [-.22, -.08, .30], [.30, -.28, .40], [.44, .02, .28], [.06, .40, .30], [-.14, .58, .22]]
+      .forEach(function (m) {
+        var px = mx + m[0] * r, py = my + m[1] * r, pr = m[2] * r;
+        var b = c.createRadialGradient(px, py, 0, px, py, pr);
+        b.addColorStop(0, 'rgba(132,118,140,.26)'); b.addColorStop(.55, 'rgba(132,118,140,.13)'); b.addColorStop(1, 'rgba(132,118,140,0)');
+        c.fillStyle = b; c.fillRect(px - pr, py - pr, pr * 2, pr * 2);
+      });
+    c.restore();
+
+    c = sc0; mx = mx0; my = my0;
+
+    // ince gren: koyu geçişlerde bantlanmayı önler
+    var tile = makeCanvas(128, 128), tc = tile.getContext('2d'), im = tc.createImageData(128, 128);
+    for (i = 0; i < im.data.length; i += 4) {
+      im.data[i] = im.data[i + 1] = im.data[i + 2] = rnd() * 255; im.data[i + 3] = 6;
+    }
+    tc.putImageData(im, 0, 0);
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    c.fillStyle = c.createPattern(tile, 'repeat'); c.fillRect(0, 0, sky.width, sky.height);
+  }
+
+  /* ───────── Rüzgâr ───────── */
+  var now = 0, gust = 0;
+  function swayX(x, y, seed) {
+    var h = Math.max(0, -y);
+    if (calm) return x;
+    return x + Math.pow(h, 1.4) * (gust * .020 + Math.sin(now * .9 + seed) * .0035);
+  }
+  function swayY(x, y) {
+    return calm ? y : y + Math.max(0, -y) * x * gust * .012;
+  }
+
+  /* ───────── Çizim ───────── */
+  function drawStem(s, t) {
+    var from = T.stems + s.delay * T.stemDur, dur = s.quick ? .7 : T.stemDur * (1 - s.delay * .4);
+    var k = (t - from) / dur;
+    if (k <= 0) return;
+    k = s.quick ? easeOut(clamp(k)) : easeInOut(clamp(k));
+    var p = s.p, n = p.length - 1, end = k * n, i, x0, y0, x1, y1, f;
+    x0 = swayX(p[0][0], p[0][1], s.seed); y0 = swayY(p[0][0], p[0][1]);
+    for (i = 1; i <= Math.ceil(end); i++) {
+      x1 = swayX(p[i][0], p[i][1], s.seed); y1 = swayY(p[i][0], p[i][1]);
+      f = Math.min(1, end - (i - 1));
+      x1 = lerp(x0, x1, f); y1 = lerp(y0, y1, f);
+      g.lineWidth = s.w * (1 - .55 * i / n) * (s.quick ? .9 : 1);
+      g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke();
+      x0 = x1; y0 = y1;
+    }
+    if (k < 1 && !s.quick) {       // çizilen ucun küçük ışığı
+      g.globalAlpha = .9;
+      g.drawImage(glowSpr, x0 - .03, y0 - .03, .06, .06);
+      g.globalAlpha = 1;
+    }
+  }
+
+  function strands(fn, n, k, fill) {
+    // fn(u, v): u kurdele boyunca, v kurdele eninde
+    var STEPS = 30, i, j, q, end = Math.max(1, Math.round(STEPS * k));
+    g.beginPath();
+    for (i = 0; i <= end; i++) { q = fn(i / STEPS, 0); i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]); }
+    for (i = end; i >= 0; i--) { q = fn(i / STEPS, 1); g.lineTo(q[0], q[1]); }
+    g.closePath(); g.fillStyle = fill; g.fill();
+    for (j = 0; j <= n; j++) {
+      var rim = j === 0 || j === n;
+      g.strokeStyle = rim ? 'rgba(255,206,218,.95)' : 'rgba(240,128,160,.5)';
+      g.lineWidth = rim ? .0042 : .0022;
+      g.beginPath();
+      for (i = 0; i <= end; i++) { q = fn(i / STEPS, j / n); i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]); }
+      g.stroke();
+    }
+  }
+
+  function drawTails(k) {
+    [-1, 1].forEach(function (d) {
+      strands(function (u, v) {
+        var wob = calm ? 0 : Math.sin(now * 1.1 + u * 3 + d) * .008 * u;
+        var w = lerp(.022, .062, u);
+        var x = d * (.012 + .125 * Math.pow(u, 1.25) + .012 * Math.sin(u * 5)) + (v - .5) * w + wob + gust * .006 * u;
+        var y = lerp(.02, d < 0 ? .39 : .365, u) + (u > .9 ? (v - .5) * d * .05 * (u - .9) * 10 : 0);
+        return [x, y];
+      }, 7, k, 'rgba(150,40,84,.62)');
+    });
+  }
+  function drawBow(k) {
+    [-1, 1].forEach(function (d) {
+      var breathe = calm ? 0 : Math.sin(now * .8 + d) * .018 + gust * .012;
+      var rot = d * (-.30 + breathe), co = Math.cos(rot), si = Math.sin(rot);
+      strands(function (u, v) {
+        var a = u * TAU;
+        var L = lerp(.262, .186, v), Wd = lerp(.088, .040, v);
+        var x = d * L * (1 - Math.cos(a)) / 2, y = -Wd * Math.sin(a) * (.55 + .45 * Math.sin(a / 2)) * 1.15;
+        return [x * co - y * si, x * si + y * co + .008];
+      }, 7, k, 'rgba(168,46,92,.66)');
+    });
+    if (k > .55) {                 // düğüm
+      var q = easeOut((k - .55) / .45);
+      g.save(); g.translate(0, .008); g.scale(q, q); g.rotate(-.05);
+      g.fillStyle = '#c04f79'; g.strokeStyle = 'rgba(255,214,224,.95)'; g.lineWidth = .004;
+      g.beginPath();
+      g.moveTo(-.034, -.026); g.quadraticCurveTo(0, -.034, .034, -.026);
+      g.quadraticCurveTo(.042, 0, .034, .028); g.quadraticCurveTo(0, .036, -.034, .028);
+      g.quadraticCurveTo(-.042, 0, -.034, -.026); g.closePath(); g.fill(); g.stroke();
+      g.strokeStyle = 'rgba(255,190,208,.55)'; g.lineWidth = .002;
+      for (var i = -2; i <= 2; i++) { g.beginPath(); g.moveTo(i * .012, -.028); g.quadraticCurveTo(i * .015, 0, i * .012, .03); g.stroke(); }
+      g.restore();
+    }
+  }
+
+  function drawFlower(f, t) {
+    var k = (t - T.bloom - f.at * T.bloomSpan) / T.bloomDur;
+    if (k <= 0) return;
+    k = clamp(k);
+    var open = easeOut(k), x = swayX(f.x, f.y, f.seed * .3), y = swayY(f.x, f.y);
+    var R = f.size * lerp(.35, 1, open);
+
+    // açılırken yükselip yumuşayan ışık
+    var shine = Math.sin(Math.PI * Math.pow(k, .6)) * .48;
+    var idle = calm ? .16 : .15 + .09 * Math.sin(now * .8 + f.seed);
+    g.globalCompositeOperation = 'lighter';
+    g.globalAlpha = clamp(shine + idle * open);
+    var G = f.size * (1.7 + shine * .6);
+    g.drawImage(glowSpr, x - G, y - G, G * 2, G * 2);
+    g.globalCompositeOperation = 'source-over';
+
+    g.globalAlpha = clamp(k * 4) * lerp(1, .9, f.depth);
+    g.save();
+    g.translate(x, y);
+    g.rotate(f.tilt); g.scale(f.squash, 1);
+    g.rotate(f.rot - f.tilt + (calm ? 0 : Math.sin(now * .7 + f.seed) * .025));
+    if (k < 1) paintFlower(g, f.kind, R, open);
+    else {
+      var z = R * 2.7;
+      g.drawImage(flowerSpr[f.kind], -z / 2, -z / 2, z, z);
+      g.globalCompositeOperation = 'lighter';
+      g.globalAlpha = (.20 + (calm ? 0 : .09 * Math.sin(now * .8 + f.seed))) * clamp((t - T.bloom - f.at * T.bloomSpan - T.bloomDur) / 1.5);
+      g.drawImage(flowerSpr[f.kind], -z / 2, -z / 2, z, z);
+      g.globalCompositeOperation = 'source-over';
+    }
+    g.restore();
+    g.globalAlpha = 1;
+  }
+
+  function drawBud(b, t) {
+    var k = (t - T.bloom - b.at * T.bloomSpan) / 1.2;
+    if (k <= 0) return;
+    k = easeOut(clamp(k));
+    var p = petalSpr[3], s = b.size / spriteR * k, i;
+    g.save();
+    g.translate(swayX(b.x, b.y, 1), swayY(b.x, b.y)); g.rotate(b.ang);
+    g.globalAlpha = .55 * k; g.globalCompositeOperation = 'lighter';
+    g.drawImage(glowSpr, -b.size * 1.3, -b.size * 1.8, b.size * 2.6, b.size * 2.6);
+    g.globalCompositeOperation = 'source-over'; g.globalAlpha = k;
+    for (i = -1; i <= 1; i++) {
+      g.save(); g.rotate(i * .22); g.scale(s * .62, s); g.drawImage(p, -p.ox, -p.oy); g.restore();
+    }
+    g.restore(); g.globalAlpha = 1;
+  }
+
+  /* ───────── Süzülen yapraklar ───────── */
+  var petals = [], spawnWait = 0, started = false;
+  function spawn(fromBouquet) {
+    var z = Math.random(), near = false;
+    var size = (near ? .085 : lerp(.030, .052, z)) * Math.max(S, 240);
+    var p = {
+      size: size, kind: Math.random() * 4 | 0, near: near,
+      vy: lerp(13, 27, z) * (near ? 1.5 : 1), vx: lerp(7, 17, z),
+      a: Math.random() * TAU, va: (Math.random() - .5) * 1.1,
+      f: Math.random() * TAU, vf: .8 + Math.random() * 1.2,
+      s: Math.random() * TAU, life: 0, alpha: near ? .28 : lerp(.55, .95, z)
+    };
+    if (fromBouquet) {
+      var q = Math.random() * TAU;
+      p.x = OX + Math.cos(q) * S * .42; p.y = OY - S * .69 + Math.sin(q) * S * .36;
+    } else if (Math.random() < .7) { p.x = Math.random() * W * 1.1 - W * .25; p.y = -size; }
+    else { p.x = -size; p.y = Math.random() * H * .6; }
+    petals.push(p);
+  }
+  function drawPetals(dt, t) {
+    var max = calm ? 0 : started ? Math.round(Math.min(40, 15 + W * H / 32000)) : 5, i, p, s;
+    if ((!started || t > T.petals) && petals.length < max) {
+      spawnWait -= dt;
+      if (spawnWait <= 0) { spawn(started && Math.random() < .42); spawnWait = (started ? .22 : 1.1) + Math.random() * .5; }
+    }
+    for (i = petals.length - 1; i >= 0; i--) {
+      p = petals[i];
+      p.life += dt;
+      p.x += (p.vx * (1 + gust * .8) + Math.sin(now * 1.1 + p.s) * 9) * dt;
+      p.y += (p.vy + Math.cos(now * 1.6 + p.s) * 6) * dt;
+      p.a += p.va * dt; p.f += p.vf * dt;
+      if (p.y > H + p.size * 2 || p.x > W + p.size * 2) { petals.splice(i, 1); continue; }
+      var spr = petalSpr[p.kind];
+      s = p.size / spriteR;
+      g.save();
+      g.translate(p.x, p.y);
+      var veil = fin && ft > 2.5 && p.y > msgTop - 20 && p.y < msgBot + 20 ? lerp(1, .2, clamp(Math.min(p.y - msgTop + 20, msgBot + 20 - p.y) / 40)) : 1;
+      g.globalAlpha = p.alpha * clamp(p.life / 1.4) * veil;
+      if (!p.near && veil === 1) {
+        g.globalCompositeOperation = 'lighter';
+        g.drawImage(glowSpr, -p.size * .9, -p.size * .9, p.size * 1.8, p.size * 1.8);
+        g.globalCompositeOperation = 'source-over';
+      }
+      g.rotate(p.a);
+      var flip = Math.cos(p.f);
+      g.scale(s * (Math.abs(flip) * .8 + .2), s);
+      g.drawImage(spr, -spr.ox, -spr.oy + spriteR * .5);
+      g.restore();
+    }
+    g.globalAlpha = 1;
+  }
+
+  /* ───────── Kayan yıldızlar ───────── */
+  var meteors = [], meteorWait = 1.3;
+  function drawMeteors(dt) {
+    if (calm) return;
+    meteorWait -= dt;
+    if (meteorWait <= 0) {
+      var ang = Math.PI * (.80 + Math.random() * .07);   // sağ üstten sol alta
+      meteors.push({
+        x: W * (.45 + Math.random() * .7), y: H * (-.02 + Math.random() * .34),
+        dx: Math.cos(ang), dy: Math.sin(ang),
+        v: 230 + Math.random() * 170, len: 90 + Math.random() * 90,
+        dur: 1.3 + Math.random() * .7, life: 0
+      });
+      // girişte sık, buket açılınca seyrek
+      meteorWait = started ? 6 + Math.random() * 6 : 1 + Math.random() * 1.7;
+    }
+    for (var i = meteors.length - 1; i >= 0; i--) {
+      var m = meteors[i], k = (m.life += dt) / m.dur;
+      if (k >= 1) { meteors.splice(i, 1); continue; }
+      var a = Math.sin(Math.PI * k), L = m.len * Math.min(1, k * 2.5);
+      m.x += m.dx * m.v * dt; m.y += m.dy * m.v * dt;
+      var tx = m.x - m.dx * L, ty = m.y - m.dy * L;
+      var gr = g.createLinearGradient(m.x, m.y, tx, ty);
+      gr.addColorStop(0, 'rgba(255,246,240,.95)'); gr.addColorStop(.25, 'rgba(250,200,218,.5)'); gr.addColorStop(1, 'rgba(200,180,240,0)');
+      g.globalAlpha = a; g.strokeStyle = gr; g.lineWidth = 1.5; g.lineCap = 'round';
+      g.beginPath(); g.moveTo(m.x, m.y); g.lineTo(tx, ty); g.stroke();
+      g.drawImage(glowSpr, m.x - 9, m.y - 9, 18, 18);
+      g.fillStyle = '#fff8f2'; g.beginPath(); g.arc(m.x, m.y, 1.3, 0, TAU); g.fill();
+    }
+    g.globalAlpha = 1;
+  }
+
+  /* ═════════ Açılış: gün batımında bahçeye iniş → gece → ateşböcekleri ═════════ */
+  var IN = {                    // saniye
+    glide: 9,                   // kamera alçalır
+    dusk: 2.4, duskDur: 4.6,    // gün batımı → gece
+    moon: 4.4, moonDur: 3.6,
+    write: 6.6, writeDur: 2.2,  // ateşböcekleri yazar
+    greet: 9.6, ready: 11.2
+  };
+  var SCRIPT2 = { b: [9, -426, 3804, 200], p: 'M682 58Q675 56 662 54Q649 51 636 43Q622 35 612 19Q603 2 603 -24Q603 -56 616 -93Q628 -130 647 -170Q666 -211 682 -250Q696 -282 696 -298Q696 -315 684 -315Q670 -315 642 -293Q614 -270 578 -226Q568 -214 553 -192Q538 -171 521 -145Q504 -120 488 -93Q472 -67 459 -45Q447 -23 442 -10Q435 6 426 11Q418 17 410 17Q404 17 400 14Q394 10 394 5Q394 2 396 0Q399 -6 411 -28Q423 -49 439 -84Q455 -120 470 -167Q474 -182 479 -200Q484 -220 488 -240Q492 -260 494 -278Q497 -296 497 -306Q497 -324 491 -332Q485 -340 475 -340Q464 -340 450 -331Q436 -322 422 -304Q396 -272 378 -245Q358 -218 343 -192Q327 -166 312 -136Q296 -106 280 -68Q262 -31 240 18Q237 26 229 30Q220 33 214 33Q206 33 202 30Q198 27 199 22Q210 4 224 -22Q237 -48 251 -80Q265 -112 278 -147Q291 -182 301 -214Q312 -248 318 -276Q324 -306 324 -326Q324 -364 307 -381Q291 -398 266 -398Q243 -398 216 -386Q189 -376 162 -356Q134 -338 110 -314Q76 -279 56 -238Q36 -198 36 -156Q36 -128 47 -109Q58 -90 75 -80Q92 -70 113 -70Q134 -70 153 -80Q172 -91 186 -108Q200 -126 208 -145Q216 -164 216 -181Q216 -196 208 -205Q200 -214 183 -214Q181 -214 179 -214Q176 -214 174 -214H172Q169 -214 166 -215Q163 -216 163 -218Q163 -220 168 -223Q174 -226 188 -226Q210 -226 221 -212Q232 -199 232 -178Q232 -158 222 -138Q212 -116 194 -98Q177 -80 155 -70Q134 -58 110 -58Q84 -58 60 -71Q37 -84 23 -107Q9 -131 9 -164Q9 -196 22 -226Q35 -257 56 -284Q76 -312 100 -332Q126 -356 155 -373Q184 -390 213 -399Q242 -408 266 -408Q304 -408 328 -386Q352 -364 352 -315Q352 -295 346 -269Q341 -244 334 -218Q326 -192 319 -172H320Q338 -204 352 -228Q366 -251 381 -271Q396 -291 414 -313Q429 -332 449 -342Q469 -354 488 -354Q504 -354 516 -342Q527 -332 527 -305Q527 -302 527 -300Q527 -298 526 -294Q522 -246 508 -200Q493 -154 478 -106Q493 -130 520 -168Q546 -204 578 -244Q616 -292 649 -316Q682 -340 704 -340Q730 -340 730 -307Q730 -294 726 -277Q721 -260 711 -240Q700 -218 687 -189Q674 -160 662 -129Q650 -98 642 -67Q634 -37 634 -12Q634 16 647 33Q660 50 691 50H694Q702 50 702 52Q702 54 696 56Q692 58 682 58ZM712 0Q706 0 699 -2Q691 -5 685 -12Q680 -18 680 -32Q680 -45 688 -62Q696 -79 703 -92Q698 -92 698 -96Q698 -98 702 -106Q706 -114 712 -125Q717 -136 722 -146Q728 -156 730 -162Q736 -173 750 -173H780Q772 -166 765 -159Q758 -151 748 -130Q748 -130 745 -124Q742 -116 736 -106Q731 -95 726 -84Q720 -73 717 -66Q710 -52 708 -43Q706 -35 706 -28Q706 -12 718 -12Q730 -12 746 -31Q760 -48 774 -70Q788 -94 800 -118Q812 -142 822 -162Q827 -173 841 -173H868Q858 -164 846 -146Q835 -128 822 -100Q818 -92 812 -81Q807 -70 803 -56Q798 -44 798 -30Q798 -13 811 -13Q828 -13 844 -36Q860 -60 876 -96Q880 -96 880 -96Q881 -96 882 -92Q876 -78 868 -63Q860 -47 851 -32Q841 -18 829 -9Q818 0 804 0Q791 0 783 -9Q775 -18 775 -36Q775 -49 780 -64Q772 -50 760 -34Q750 -20 737 -10Q724 0 712 0ZM979 -264Q972 -254 964 -240Q956 -226 950 -212Q943 -198 940 -192H986Q986 -190 984 -185Q982 -180 977 -178H934Q928 -165 920 -146Q912 -127 905 -106Q898 -86 893 -68Q888 -50 888 -40Q888 -24 892 -17Q896 -10 906 -10Q920 -10 932 -23Q945 -36 956 -56Q968 -76 976 -96Q982 -96 982 -92Q976 -78 968 -62Q960 -46 950 -32Q940 -17 927 -8Q914 2 899 2Q878 2 870 -10Q863 -22 863 -40Q863 -54 868 -73Q873 -92 880 -113Q888 -134 894 -151Q902 -169 906 -178H874Q874 -182 877 -187Q880 -192 884 -192H911Q915 -200 920 -212Q926 -224 934 -238Q942 -250 954 -257Q966 -264 979 -264ZM1000 2Q981 2 972 -10Q964 -21 964 -36Q964 -52 968 -70Q972 -86 976 -98Q984 -126 996 -158Q1008 -190 1023 -220Q1038 -251 1052 -276Q1064 -295 1077 -305Q1090 -314 1100 -314Q1108 -314 1113 -309Q1118 -303 1118 -292Q1118 -284 1115 -272Q1112 -262 1106 -248Q1088 -208 1064 -170Q1040 -130 1003 -96Q997 -82 993 -66Q989 -50 989 -40Q989 -10 1010 -10Q1026 -10 1046 -33Q1065 -56 1082 -96Q1084 -96 1086 -96Q1088 -95 1088 -92Q1083 -78 1075 -62Q1066 -46 1056 -32Q1045 -17 1031 -8Q1017 2 1000 2ZM1007 -112Q1025 -131 1042 -155Q1059 -180 1074 -206Q1088 -232 1098 -256Q1102 -263 1104 -272Q1106 -281 1106 -287Q1106 -294 1103 -294Q1101 -294 1097 -290Q1093 -286 1086 -278Q1077 -265 1066 -244Q1054 -222 1043 -198Q1032 -173 1022 -150Q1012 -128 1007 -112ZM1097 0Q1092 0 1084 -2Q1076 -5 1070 -12Q1064 -18 1064 -32Q1064 -45 1073 -62Q1082 -79 1088 -92Q1082 -92 1082 -96Q1083 -98 1087 -106Q1091 -114 1096 -125Q1102 -136 1107 -146Q1112 -156 1116 -162Q1122 -173 1134 -173H1166Q1157 -166 1150 -159Q1144 -151 1134 -130Q1134 -130 1130 -124Q1126 -116 1121 -106Q1116 -95 1111 -84Q1106 -73 1102 -66Q1096 -52 1094 -43Q1092 -35 1092 -28Q1092 -12 1102 -12Q1114 -12 1132 -31Q1146 -48 1159 -70Q1172 -94 1185 -118Q1197 -142 1206 -162Q1212 -173 1226 -173H1254Q1242 -164 1231 -146Q1220 -128 1206 -100Q1203 -92 1198 -81Q1192 -70 1188 -56Q1184 -44 1184 -30Q1184 -13 1196 -13Q1213 -13 1229 -36Q1245 -60 1260 -96Q1264 -96 1265 -96Q1266 -96 1266 -92Q1261 -78 1253 -63Q1246 -47 1236 -32Q1226 -18 1214 -9Q1202 0 1188 0Q1176 0 1168 -9Q1160 -18 1160 -36Q1160 -49 1165 -64Q1156 -50 1146 -34Q1134 -20 1122 -10Q1110 0 1097 0ZM1502 200Q1468 200 1446 187Q1424 174 1424 156Q1424 142 1438 126Q1452 110 1484 97Q1534 76 1588 71Q1644 65 1702 65Q1718 40 1730 8Q1742 -25 1752 -60Q1762 -96 1770 -130Q1761 -109 1746 -83Q1731 -57 1712 -33Q1692 -8 1668 8Q1640 27 1608 27Q1586 27 1569 14Q1552 0 1552 -29Q1552 -32 1553 -36Q1553 -39 1554 -42Q1558 -68 1570 -96Q1582 -126 1598 -154Q1614 -182 1627 -204Q1643 -230 1655 -258Q1667 -284 1674 -310Q1680 -334 1680 -354Q1680 -368 1676 -379Q1672 -390 1662 -396Q1640 -410 1610 -410Q1578 -410 1542 -396Q1507 -382 1473 -357Q1440 -332 1413 -300Q1386 -269 1372 -235Q1363 -214 1359 -195Q1354 -176 1354 -161Q1354 -134 1365 -116Q1376 -98 1392 -90Q1410 -80 1429 -80Q1445 -80 1461 -86Q1478 -92 1494 -106Q1509 -120 1521 -138Q1532 -155 1539 -173Q1546 -191 1546 -206Q1546 -220 1538 -229Q1531 -238 1514 -238Q1508 -238 1502 -237Q1500 -236 1498 -236Q1496 -236 1496 -236Q1491 -236 1491 -238Q1491 -240 1494 -242Q1497 -244 1500 -244Q1515 -248 1525 -248Q1546 -248 1555 -236Q1564 -225 1564 -207Q1564 -186 1552 -160Q1539 -134 1516 -111Q1492 -88 1459 -74Q1441 -67 1422 -67Q1397 -67 1375 -80Q1354 -92 1340 -116Q1326 -140 1326 -172Q1326 -191 1332 -210Q1336 -228 1346 -248Q1364 -287 1395 -319Q1426 -350 1462 -374Q1499 -398 1537 -410Q1575 -423 1608 -423Q1623 -423 1636 -421Q1649 -418 1660 -413Q1686 -402 1698 -381Q1708 -360 1708 -334Q1708 -306 1697 -274Q1686 -242 1668 -211Q1650 -182 1634 -152Q1618 -120 1606 -92Q1594 -62 1589 -40Q1588 -34 1588 -30Q1587 -24 1587 -20Q1587 -3 1596 5Q1604 13 1617 13Q1638 13 1662 -4Q1680 -16 1697 -38Q1714 -60 1730 -85Q1744 -111 1756 -137Q1768 -164 1777 -186Q1786 -210 1790 -225Q1791 -230 1798 -236Q1804 -242 1810 -242Q1814 -242 1817 -238Q1820 -234 1820 -224Q1820 -214 1816 -193Q1810 -164 1800 -130Q1790 -95 1778 -59Q1766 -24 1753 8Q1740 40 1726 64Q1740 64 1759 64Q1778 64 1798 61Q1818 58 1836 53Q1852 48 1863 38Q1874 28 1874 14V11Q1874 6 1875 6Q1877 6 1880 14Q1880 16 1880 18Q1880 19 1880 21Q1880 32 1872 45Q1863 58 1842 66Q1824 74 1790 76Q1756 77 1718 78Q1693 116 1655 143Q1618 170 1579 185Q1558 193 1539 196Q1520 200 1502 200ZM1506 186Q1520 186 1538 183Q1554 180 1571 174Q1605 162 1639 138Q1672 114 1696 78Q1662 78 1626 81Q1592 84 1558 93Q1524 102 1494 119Q1472 132 1462 142Q1452 154 1452 162Q1452 173 1468 180Q1483 186 1506 186ZM1842 0Q1823 0 1816 -11Q1808 -22 1808 -36Q1808 -43 1810 -51Q1812 -58 1814 -65L1848 -150Q1849 -154 1849 -158Q1849 -162 1846 -166Q1844 -170 1843 -172L1870 -172Q1878 -173 1881 -171Q1884 -168 1884 -166Q1884 -162 1881 -154Q1876 -142 1868 -124Q1859 -106 1851 -88Q1842 -68 1837 -52Q1831 -36 1831 -26Q1831 -20 1834 -16Q1838 -11 1846 -11Q1856 -11 1866 -19Q1876 -28 1886 -40Q1894 -54 1902 -68Q1910 -84 1916 -96Q1922 -96 1922 -92Q1916 -80 1908 -64Q1900 -48 1890 -33Q1880 -19 1868 -10Q1856 0 1842 0ZM1939 2Q1920 2 1912 -10Q1903 -21 1903 -36Q1903 -52 1908 -70Q1912 -86 1916 -98Q1924 -126 1936 -158Q1948 -190 1963 -220Q1978 -251 1992 -276Q2004 -295 2017 -305Q2030 -314 2040 -314Q2048 -314 2053 -309Q2058 -303 2058 -292Q2058 -284 2055 -272Q2052 -262 2046 -248Q2028 -208 2004 -170Q1980 -130 1942 -96Q1936 -82 1932 -66Q1928 -50 1928 -40Q1928 -10 1950 -10Q1966 -10 1985 -33Q2004 -56 2022 -96Q2024 -96 2026 -96Q2028 -95 2028 -92Q2022 -78 2014 -62Q2006 -46 1995 -32Q1984 -17 1970 -8Q1956 2 1939 2ZM1946 -112Q1964 -131 1982 -155Q1998 -180 2013 -206Q2028 -232 2038 -256Q2042 -263 2044 -272Q2046 -281 2046 -287Q2046 -294 2042 -294Q2040 -294 2036 -290Q2032 -286 2026 -278Q2016 -265 2005 -244Q1994 -222 1982 -198Q1971 -173 1962 -150Q1952 -128 1946 -112ZM2046 2Q2027 2 2018 -10Q2010 -21 2010 -36Q2010 -52 2014 -70Q2018 -86 2022 -98Q2030 -126 2042 -158Q2054 -190 2069 -220Q2084 -251 2098 -276Q2110 -295 2123 -305Q2136 -314 2146 -314Q2154 -314 2159 -309Q2164 -303 2164 -292Q2164 -284 2161 -272Q2158 -262 2152 -248Q2134 -208 2110 -170Q2086 -130 2049 -96Q2043 -82 2039 -66Q2035 -50 2035 -40Q2035 -10 2056 -10Q2072 -10 2092 -33Q2111 -56 2128 -96Q2130 -96 2132 -96Q2134 -95 2134 -92Q2129 -78 2121 -62Q2112 -46 2102 -32Q2091 -17 2077 -8Q2063 2 2046 2ZM2053 -112Q2071 -131 2088 -155Q2105 -180 2120 -206Q2134 -232 2144 -256Q2148 -263 2150 -272Q2152 -281 2152 -287Q2152 -294 2149 -294Q2147 -294 2143 -290Q2139 -286 2132 -278Q2123 -265 2112 -244Q2100 -222 2089 -198Q2078 -173 2068 -150Q2058 -128 2053 -112ZM2237 2Q2226 2 2217 -5Q2208 -12 2208 -32Q2208 -40 2209 -48Q2210 -55 2212 -64Q2208 -56 2200 -45Q2192 -34 2182 -24Q2172 -13 2162 -6Q2152 1 2143 1Q2130 1 2122 -11Q2114 -22 2114 -42Q2114 -62 2124 -86Q2133 -109 2150 -130Q2166 -152 2188 -166Q2209 -179 2232 -179Q2244 -179 2254 -175Q2265 -172 2273 -163Q2276 -160 2276 -155Q2276 -152 2274 -150Q2272 -148 2268 -149Q2262 -166 2244 -166Q2236 -166 2224 -161Q2211 -154 2196 -139Q2180 -124 2167 -104Q2154 -85 2146 -66Q2137 -46 2137 -30Q2137 -14 2150 -14Q2160 -14 2172 -24Q2184 -34 2195 -50Q2206 -66 2214 -82Q2224 -97 2228 -106Q2236 -120 2242 -129Q2249 -138 2261 -138Q2266 -138 2272 -136Q2278 -135 2284 -136Q2268 -121 2257 -100Q2246 -80 2240 -60Q2234 -40 2234 -27Q2234 -12 2244 -12Q2252 -12 2261 -21Q2270 -30 2279 -44Q2288 -58 2296 -72Q2303 -86 2308 -96Q2310 -96 2312 -96Q2314 -96 2314 -92Q2313 -90 2312 -88Q2310 -86 2308 -80Q2304 -72 2297 -58Q2290 -45 2280 -31Q2271 -18 2260 -8Q2249 2 2237 2ZM2308 -98Q2312 -106 2318 -125Q2325 -144 2332 -167Q2339 -190 2342 -210Q2344 -218 2348 -222Q2352 -226 2356 -226Q2363 -226 2368 -220Q2374 -214 2374 -202Q2374 -188 2366 -178Q2358 -168 2346 -159Q2350 -158 2356 -158Q2362 -158 2368 -158Q2392 -158 2414 -161Q2416 -158 2416 -156Q2416 -150 2412 -140Q2408 -130 2404 -122Q2402 -118 2396 -106Q2390 -94 2383 -79Q2376 -64 2371 -50Q2366 -36 2366 -26Q2366 -13 2376 -13Q2386 -13 2403 -35Q2420 -58 2437 -96Q2443 -96 2443 -92Q2438 -78 2429 -62Q2421 -46 2411 -32Q2401 -18 2390 -9Q2378 0 2366 0Q2356 0 2346 -7Q2337 -15 2337 -32Q2337 -48 2343 -63Q2349 -78 2356 -90Q2364 -104 2370 -114Q2376 -124 2376 -130Q2376 -138 2365 -142Q2354 -146 2336 -147Q2326 -124 2322 -113Q2318 -102 2314 -92Q2306 -92 2308 -98ZM3108 92Q3073 92 3040 71Q3008 49 2984 -2Q2974 -24 2968 -47Q2962 -70 2959 -90Q2956 -110 2956 -123Q2956 -139 2960 -141Q2969 -140 2991 -149Q3014 -158 3044 -176Q3075 -193 3111 -218Q3146 -242 3183 -274Q3219 -304 3252 -340Q3286 -376 3312 -416Q3315 -422 3317 -424Q3319 -426 3321 -426Q3324 -426 3326 -424Q3328 -422 3328 -420Q3328 -416 3324 -410Q3300 -370 3267 -332Q3234 -294 3198 -260Q3160 -226 3123 -200Q3086 -172 3052 -154Q3018 -136 2992 -130Q2990 -131 2990 -125Q2990 -116 2994 -98Q2997 -79 3004 -55Q3012 -32 3022 -7Q3041 38 3067 54Q3092 71 3120 71Q3138 71 3156 64Q3174 57 3190 45Q3206 32 3214 16Q3217 11 3218 11Q3222 11 3222 15Q3222 16 3221 18Q3220 20 3218 26Q3211 40 3195 55Q3178 71 3156 82Q3134 92 3108 92ZM2684 86Q2650 86 2618 77Q2586 68 2561 50Q2536 32 2521 6Q2506 -20 2506 -54Q2506 -78 2513 -96Q2520 -115 2531 -128Q2542 -140 2553 -146Q2564 -153 2570 -153Q2576 -153 2576 -150Q2576 -148 2573 -146Q2562 -140 2550 -128Q2538 -117 2530 -98Q2522 -80 2522 -52Q2522 -22 2534 -1Q2547 20 2568 34Q2588 47 2612 53Q2636 60 2658 60Q2708 60 2750 40Q2792 22 2828 -10Q2863 -42 2890 -81Q2917 -120 2934 -160Q2941 -174 2950 -195Q2959 -215 2970 -238Q2980 -261 2990 -283Q3000 -305 3008 -323Q3016 -340 3022 -350Q2988 -346 2949 -343Q2910 -340 2876 -330Q2836 -318 2812 -298Q2787 -276 2775 -252Q2764 -228 2764 -206Q2764 -180 2776 -163Q2790 -146 2814 -146Q2832 -146 2847 -157Q2862 -168 2870 -185Q2878 -202 2878 -222Q2878 -230 2877 -236Q2876 -241 2876 -244Q2876 -248 2878 -248Q2882 -248 2884 -242Q2890 -230 2890 -219Q2890 -196 2878 -177Q2866 -158 2848 -147Q2830 -136 2810 -136Q2787 -136 2770 -147Q2752 -158 2743 -177Q2734 -196 2734 -217Q2734 -242 2747 -267Q2760 -292 2790 -313Q2820 -334 2870 -344Q2910 -354 2953 -356Q2996 -359 3028 -362Q3046 -389 3056 -396Q3068 -404 3076 -404Q3086 -404 3091 -398Q3096 -394 3096 -386Q3096 -376 3082 -365Q3068 -354 3036 -350Q3020 -321 3006 -285Q2993 -248 2980 -209Q2966 -170 2950 -130Q2923 -66 2886 -17Q2849 32 2799 59Q2749 86 2684 86ZM3046 -363Q3058 -364 3070 -370Q3081 -376 3081 -384Q3081 -389 3076 -389Q3072 -389 3064 -383Q3056 -378 3046 -363ZM3160 2Q3142 2 3127 -10Q3112 -22 3112 -46Q3112 -67 3121 -90Q3130 -113 3146 -133Q3161 -154 3180 -166Q3198 -179 3218 -179Q3227 -179 3236 -174Q3245 -168 3245 -154Q3245 -142 3236 -127Q3226 -112 3208 -99Q3201 -94 3190 -88Q3178 -84 3166 -80Q3155 -77 3148 -77Q3145 -71 3143 -61Q3140 -51 3140 -40Q3140 -28 3146 -18Q3150 -8 3164 -8Q3180 -8 3195 -18Q3209 -27 3220 -42Q3232 -56 3240 -71Q3248 -86 3252 -96Q3258 -96 3258 -92Q3252 -78 3243 -62Q3235 -45 3224 -31Q3212 -16 3197 -7Q3181 2 3160 2ZM3151 -86Q3158 -86 3174 -91Q3191 -96 3204 -108Q3218 -120 3224 -133Q3232 -147 3232 -156Q3232 -168 3224 -168Q3218 -168 3207 -160Q3196 -152 3181 -132Q3172 -120 3163 -106Q3154 -92 3151 -86ZM3268 4Q3253 4 3247 -4Q3241 -12 3241 -25Q3241 -38 3246 -54Q3250 -71 3258 -92Q3252 -92 3252 -96Q3256 -106 3261 -119Q3266 -132 3266 -148Q3266 -156 3264 -162Q3262 -167 3258 -168Q3258 -168 3263 -169Q3268 -170 3274 -171Q3280 -172 3282 -172Q3285 -172 3288 -173Q3290 -173 3292 -173Q3297 -173 3299 -169Q3300 -165 3300 -152Q3300 -139 3295 -121Q3290 -104 3286 -90Q3279 -74 3274 -56Q3268 -38 3268 -27Q3268 -17 3274 -14Q3278 -12 3280 -12Q3292 -12 3303 -24Q3314 -34 3324 -50Q3334 -66 3340 -80Q3337 -92 3337 -108Q3337 -125 3341 -142Q3345 -160 3354 -172Q3362 -184 3376 -184Q3385 -184 3385 -175Q3385 -173 3380 -158Q3376 -143 3368 -122Q3360 -102 3352 -83Q3350 -79 3348 -75Q3350 -66 3356 -61Q3362 -56 3370 -56Q3380 -56 3388 -65Q3397 -74 3406 -96Q3412 -96 3412 -92Q3404 -72 3393 -60Q3382 -48 3368 -48Q3351 -48 3344 -66Q3335 -48 3324 -32Q3312 -16 3298 -6Q3284 4 3268 4ZM3417 2Q3396 2 3384 -11Q3371 -24 3371 -38Q3371 -49 3377 -59Q3382 -68 3392 -68L3392 -70Q3404 -90 3414 -110Q3424 -131 3436 -154Q3447 -174 3459 -186Q3472 -199 3488 -199Q3492 -199 3499 -197Q3506 -196 3506 -190Q3506 -186 3502 -186Q3498 -186 3494 -188Q3490 -190 3487 -190Q3478 -190 3471 -179Q3464 -168 3464 -156Q3464 -142 3469 -131Q3474 -120 3480 -110Q3486 -100 3490 -90Q3494 -80 3494 -68Q3494 -44 3485 -29Q3476 -14 3461 -7H3462Q3488 -7 3505 -32Q3522 -56 3540 -96Q3546 -96 3546 -92Q3536 -70 3524 -48Q3513 -26 3498 -12Q3482 2 3460 2Q3450 2 3442 0Q3430 2 3417 2ZM3410 -51Q3410 -39 3415 -28Q3420 -17 3435 -12Q3448 -19 3455 -35Q3462 -50 3462 -68Q3462 -82 3460 -96Q3456 -110 3453 -124Q3450 -138 3450 -150Q3450 -153 3450 -156Q3450 -158 3451 -161Q3442 -148 3433 -130Q3424 -112 3415 -95Q3406 -78 3400 -68Q3410 -66 3410 -51ZM3393 -26Q3393 -18 3398 -12Q3404 -6 3415 -6Q3420 -6 3424 -7Q3414 -14 3408 -24Q3402 -34 3402 -46Q3397 -42 3395 -36Q3393 -31 3393 -26ZM3576 2Q3558 2 3543 -10Q3528 -22 3528 -46Q3528 -67 3537 -90Q3546 -113 3562 -133Q3577 -154 3596 -166Q3614 -179 3634 -179Q3643 -179 3652 -174Q3661 -168 3661 -154Q3661 -142 3652 -127Q3642 -112 3624 -99Q3617 -94 3606 -88Q3594 -84 3582 -80Q3571 -77 3564 -77Q3561 -71 3559 -61Q3556 -51 3556 -40Q3556 -28 3562 -18Q3566 -8 3580 -8Q3596 -8 3611 -18Q3625 -27 3636 -42Q3648 -56 3656 -71Q3664 -86 3668 -96Q3674 -96 3674 -92Q3668 -78 3659 -62Q3651 -45 3640 -31Q3628 -16 3613 -7Q3597 2 3576 2ZM3567 -86Q3574 -86 3590 -91Q3607 -96 3620 -108Q3634 -120 3640 -133Q3648 -147 3648 -156Q3648 -168 3640 -168Q3634 -168 3623 -160Q3612 -152 3597 -132Q3588 -120 3579 -106Q3570 -92 3567 -86ZM3668 -98Q3672 -106 3679 -125Q3686 -144 3692 -167Q3700 -190 3703 -210Q3704 -218 3708 -222Q3712 -226 3717 -226Q3724 -226 3729 -220Q3734 -214 3734 -202Q3734 -188 3726 -178Q3718 -168 3706 -159Q3711 -158 3716 -158Q3722 -158 3728 -158Q3752 -158 3775 -161Q3776 -158 3776 -156Q3776 -150 3772 -140Q3768 -130 3764 -122Q3762 -118 3756 -106Q3750 -94 3744 -79Q3736 -64 3732 -50Q3727 -36 3727 -26Q3727 -13 3737 -13Q3746 -13 3764 -35Q3780 -58 3798 -96Q3804 -96 3804 -92Q3798 -78 3790 -62Q3782 -46 3772 -32Q3762 -18 3750 -9Q3738 0 3726 0Q3716 0 3707 -7Q3698 -15 3698 -32Q3698 -48 3704 -63Q3710 -78 3717 -90Q3724 -104 3730 -114Q3736 -124 3736 -130Q3736 -138 3725 -142Q3714 -146 3696 -147Q3687 -124 3682 -113Q3678 -102 3674 -92Q3666 -92 3668 -98Z' };   // "Mutlu Yıllar Kevser"
+  var SCRIPT = { b: [9, -426, 3011, 92], p: 'M682 58Q675 56 662 54Q649 51 636 43Q622 35 612 19Q603 2 603 -24Q603 -56 616 -93Q628 -130 647 -170Q666 -211 682 -250Q696 -282 696 -298Q696 -315 684 -315Q670 -315 642 -293Q614 -270 578 -226Q568 -214 553 -192Q538 -171 521 -145Q504 -120 488 -93Q472 -67 459 -45Q447 -23 442 -10Q435 6 426 11Q418 17 410 17Q404 17 400 14Q394 10 394 5Q394 2 396 0Q399 -6 411 -28Q423 -49 439 -84Q455 -120 470 -167Q474 -182 479 -200Q484 -220 488 -240Q492 -260 494 -278Q497 -296 497 -306Q497 -324 491 -332Q485 -340 475 -340Q464 -340 450 -331Q436 -322 422 -304Q396 -272 378 -245Q358 -218 343 -192Q327 -166 312 -136Q296 -106 280 -68Q262 -31 240 18Q237 26 229 30Q220 33 214 33Q206 33 202 30Q198 27 199 22Q210 4 224 -22Q237 -48 251 -80Q265 -112 278 -147Q291 -182 301 -214Q312 -248 318 -276Q324 -306 324 -326Q324 -364 307 -381Q291 -398 266 -398Q243 -398 216 -386Q189 -376 162 -356Q134 -338 110 -314Q76 -279 56 -238Q36 -198 36 -156Q36 -128 47 -109Q58 -90 75 -80Q92 -70 113 -70Q134 -70 153 -80Q172 -91 186 -108Q200 -126 208 -145Q216 -164 216 -181Q216 -196 208 -205Q200 -214 183 -214Q181 -214 179 -214Q176 -214 174 -214H172Q169 -214 166 -215Q163 -216 163 -218Q163 -220 168 -223Q174 -226 188 -226Q210 -226 221 -212Q232 -199 232 -178Q232 -158 222 -138Q212 -116 194 -98Q177 -80 155 -70Q134 -58 110 -58Q84 -58 60 -71Q37 -84 23 -107Q9 -131 9 -164Q9 -196 22 -226Q35 -257 56 -284Q76 -312 100 -332Q126 -356 155 -373Q184 -390 213 -399Q242 -408 266 -408Q304 -408 328 -386Q352 -364 352 -315Q352 -295 346 -269Q341 -244 334 -218Q326 -192 319 -172H320Q338 -204 352 -228Q366 -251 381 -271Q396 -291 414 -313Q429 -332 449 -342Q469 -354 488 -354Q504 -354 516 -342Q527 -332 527 -305Q527 -302 527 -300Q527 -298 526 -294Q522 -246 508 -200Q493 -154 478 -106Q493 -130 520 -168Q546 -204 578 -244Q616 -292 649 -316Q682 -340 704 -340Q730 -340 730 -307Q730 -294 726 -277Q721 -260 711 -240Q700 -218 687 -189Q674 -160 662 -129Q650 -98 642 -67Q634 -37 634 -12Q634 16 647 33Q660 50 691 50H694Q702 50 702 52Q702 54 696 56Q692 58 682 58ZM734 2Q715 2 700 -10Q686 -22 686 -46Q686 -67 695 -90Q704 -113 719 -133Q734 -154 753 -166Q772 -179 791 -179Q800 -179 810 -174Q818 -168 818 -154Q818 -142 809 -127Q800 -112 782 -99Q774 -94 763 -88Q752 -84 740 -80Q728 -77 721 -77Q718 -71 716 -61Q714 -51 714 -40Q714 -28 719 -18Q724 -8 738 -8Q754 -8 768 -18Q782 -27 794 -42Q805 -56 813 -71Q821 -86 826 -96Q832 -96 832 -92Q825 -78 817 -62Q808 -45 797 -31Q786 -16 770 -7Q754 2 734 2ZM724 -86Q732 -86 748 -91Q764 -96 778 -108Q791 -120 798 -133Q805 -147 805 -156Q805 -168 797 -168Q791 -168 780 -160Q770 -152 754 -132Q745 -120 736 -106Q728 -92 724 -86ZM826 -98Q830 -106 836 -125Q843 -144 850 -167Q857 -190 860 -210Q862 -218 866 -222Q870 -226 874 -226Q881 -226 886 -220Q892 -214 892 -202Q892 -188 884 -178Q876 -168 864 -159Q868 -158 874 -158Q880 -158 886 -158Q910 -158 932 -161Q934 -158 934 -156Q934 -150 930 -140Q926 -130 922 -122Q920 -118 914 -106Q908 -94 901 -79Q894 -64 889 -50Q884 -36 884 -26Q884 -13 894 -13Q904 -13 921 -35Q938 -58 955 -96Q961 -96 961 -92Q956 -78 947 -62Q939 -46 929 -32Q919 -18 908 -9Q896 0 884 0Q874 0 864 -7Q855 -15 855 -32Q855 -48 861 -63Q867 -78 874 -90Q882 -104 888 -114Q894 -124 894 -130Q894 -138 883 -142Q872 -146 854 -147Q844 -124 840 -113Q836 -102 832 -92Q824 -92 826 -98ZM906 4Q928 -39 950 -86Q973 -134 997 -182Q1021 -230 1044 -273Q1053 -288 1060 -296Q1068 -305 1080 -305Q1084 -305 1090 -304Q1096 -302 1102 -303Q1095 -296 1084 -278Q1072 -261 1059 -236Q1045 -212 1030 -184Q1014 -156 1000 -127Q985 -98 972 -73Q982 -86 993 -98Q1004 -109 1014 -118Q1024 -128 1041 -138Q1058 -150 1075 -158Q1092 -166 1102 -166Q1105 -166 1106 -165Q1106 -165 1101 -155Q1096 -145 1087 -130Q1079 -114 1070 -96Q1062 -78 1055 -62Q1048 -46 1046 -35Q1045 -27 1045 -22Q1045 -14 1048 -11Q1051 -8 1054 -8Q1063 -8 1073 -17Q1082 -26 1092 -39Q1102 -52 1110 -68Q1118 -83 1123 -96Q1129 -96 1129 -92Q1124 -78 1115 -62Q1107 -46 1096 -32Q1086 -17 1074 -8Q1061 2 1047 2Q1037 2 1026 -5Q1016 -12 1016 -30Q1016 -36 1017 -42Q1018 -48 1020 -56Q1024 -66 1030 -79Q1038 -91 1048 -110Q1054 -118 1054 -123Q1054 -129 1048 -129Q1042 -129 1034 -124Q1026 -119 1012 -106Q1000 -94 982 -72Q963 -48 942 -7Q938 0 934 0Q930 0 923 0Q918 1 914 1Q910 2 906 4ZM1232 2Q1220 2 1211 -5Q1202 -12 1202 -32Q1202 -40 1204 -48Q1205 -55 1207 -64Q1202 -56 1194 -45Q1186 -34 1177 -24Q1167 -13 1157 -6Q1146 1 1138 1Q1124 1 1116 -11Q1108 -22 1108 -42Q1108 -62 1118 -86Q1128 -109 1144 -130Q1160 -152 1182 -166Q1204 -179 1227 -179Q1238 -179 1249 -175Q1260 -172 1268 -163Q1271 -160 1271 -155Q1271 -152 1268 -150Q1266 -148 1262 -149Q1256 -166 1238 -166Q1230 -166 1219 -161Q1206 -154 1190 -139Q1175 -124 1162 -104Q1148 -85 1140 -66Q1132 -46 1132 -30Q1132 -14 1144 -14Q1155 -14 1167 -24Q1178 -34 1189 -50Q1200 -66 1209 -82Q1218 -97 1223 -106Q1230 -120 1237 -129Q1244 -138 1256 -138Q1261 -138 1266 -136Q1272 -135 1278 -136Q1263 -121 1252 -100Q1240 -80 1234 -60Q1228 -40 1228 -27Q1228 -12 1238 -12Q1246 -12 1256 -21Q1265 -30 1274 -44Q1282 -58 1290 -72Q1298 -86 1302 -96Q1304 -96 1306 -96Q1308 -96 1308 -92Q1308 -90 1306 -88Q1305 -86 1302 -80Q1298 -72 1292 -58Q1284 -45 1275 -31Q1266 -18 1254 -8Q1244 2 1232 2ZM1332 2Q1312 2 1304 -10Q1295 -22 1295 -40Q1295 -53 1298 -64Q1300 -75 1306 -89H1305Q1301 -89 1301 -93Q1301 -95 1305 -104Q1310 -114 1316 -128Q1323 -141 1330 -155Q1338 -169 1344 -180Q1354 -198 1366 -218Q1378 -238 1389 -256Q1401 -274 1409 -286Q1427 -310 1442 -310H1445Q1450 -310 1455 -309Q1461 -308 1466 -308Q1458 -300 1443 -280Q1428 -259 1410 -232Q1402 -222 1391 -203Q1380 -184 1368 -162Q1355 -138 1344 -115Q1334 -91 1326 -69Q1320 -46 1320 -29Q1320 -18 1324 -13Q1328 -8 1334 -8Q1341 -8 1351 -17Q1362 -26 1372 -40Q1383 -54 1392 -72Q1401 -89 1407 -107Q1412 -124 1412 -140Q1412 -154 1407 -160Q1402 -167 1394 -167Q1390 -167 1386 -165Q1383 -164 1380 -164Q1378 -164 1378 -166Q1378 -168 1383 -172Q1388 -174 1399 -174Q1408 -174 1418 -170Q1428 -164 1434 -153Q1441 -142 1441 -124Q1441 -102 1431 -80Q1421 -58 1405 -39Q1389 -20 1370 -9Q1350 2 1332 2ZM1574 2Q1562 2 1554 -5Q1545 -12 1545 -32Q1545 -40 1546 -48Q1548 -55 1550 -64Q1545 -56 1537 -45Q1529 -34 1519 -24Q1510 -13 1499 -6Q1489 1 1480 1Q1467 1 1459 -11Q1451 -22 1451 -42Q1451 -62 1460 -86Q1470 -109 1486 -130Q1503 -152 1524 -166Q1546 -179 1570 -179Q1581 -179 1592 -175Q1602 -172 1610 -163Q1614 -160 1614 -155Q1614 -152 1611 -150Q1608 -148 1604 -149Q1599 -166 1581 -166Q1572 -166 1562 -161Q1548 -154 1533 -139Q1518 -124 1504 -104Q1491 -85 1482 -66Q1474 -46 1474 -30Q1474 -14 1486 -14Q1498 -14 1509 -24Q1521 -34 1532 -50Q1542 -66 1552 -82Q1560 -97 1566 -106Q1573 -120 1580 -129Q1586 -138 1598 -138Q1604 -138 1609 -136Q1614 -135 1620 -136Q1606 -121 1594 -100Q1583 -80 1577 -60Q1571 -40 1571 -27Q1571 -12 1581 -12Q1589 -12 1598 -21Q1608 -30 1616 -44Q1625 -58 1632 -72Q1640 -86 1644 -96Q1647 -96 1649 -96Q1650 -96 1650 -92Q1650 -90 1649 -88Q1648 -86 1645 -80Q1641 -72 1634 -58Q1627 -45 1618 -31Q1608 -18 1597 -8Q1586 2 1574 2ZM2316 92Q2280 92 2248 71Q2215 49 2192 -2Q2182 -24 2176 -47Q2170 -70 2166 -90Q2164 -110 2164 -123Q2164 -139 2167 -141Q2176 -140 2199 -149Q2221 -158 2252 -176Q2282 -193 2318 -218Q2354 -242 2390 -274Q2426 -304 2460 -340Q2494 -376 2519 -416Q2522 -422 2524 -424Q2526 -426 2528 -426Q2531 -426 2533 -424Q2535 -422 2535 -420Q2535 -416 2532 -410Q2508 -370 2475 -332Q2442 -294 2405 -260Q2368 -226 2330 -200Q2293 -172 2259 -154Q2225 -136 2199 -130Q2198 -131 2198 -125Q2198 -116 2201 -98Q2204 -79 2212 -55Q2219 -32 2230 -7Q2248 38 2274 54Q2300 71 2328 71Q2345 71 2364 64Q2382 57 2398 45Q2413 32 2422 16Q2424 11 2426 11Q2430 11 2430 15Q2430 16 2429 18Q2428 20 2426 26Q2418 40 2402 55Q2386 71 2364 82Q2342 92 2316 92ZM1891 86Q1857 86 1825 77Q1794 68 1768 50Q1743 32 1728 6Q1714 -20 1714 -54Q1714 -78 1721 -96Q1728 -115 1739 -128Q1750 -140 1760 -146Q1771 -153 1778 -153Q1783 -153 1783 -150Q1783 -148 1780 -146Q1769 -140 1757 -128Q1745 -117 1737 -98Q1729 -80 1729 -52Q1729 -22 1742 -1Q1754 20 1775 34Q1796 47 1820 53Q1844 60 1866 60Q1915 60 1958 40Q2000 22 2035 -10Q2070 -42 2098 -81Q2124 -120 2142 -160Q2148 -174 2158 -195Q2166 -215 2177 -238Q2188 -261 2198 -283Q2208 -305 2216 -323Q2224 -340 2229 -350Q2196 -346 2157 -343Q2118 -340 2083 -330Q2044 -318 2019 -298Q1994 -276 1983 -252Q1971 -228 1971 -206Q1971 -180 1984 -163Q1997 -146 2022 -146Q2040 -146 2054 -157Q2069 -168 2078 -185Q2086 -202 2086 -222Q2086 -230 2084 -236Q2083 -241 2083 -244Q2083 -248 2086 -248Q2089 -248 2092 -242Q2097 -230 2097 -219Q2097 -196 2086 -177Q2074 -158 2056 -147Q2038 -136 2018 -136Q1994 -136 1977 -147Q1960 -158 1950 -177Q1941 -196 1941 -217Q1941 -242 1954 -267Q1968 -292 1998 -313Q2028 -334 2077 -344Q2118 -354 2160 -356Q2203 -359 2236 -362Q2253 -389 2264 -396Q2275 -404 2284 -404Q2293 -404 2298 -398Q2304 -394 2304 -386Q2304 -376 2290 -365Q2276 -354 2244 -350Q2228 -321 2214 -285Q2200 -248 2187 -209Q2174 -170 2158 -130Q2130 -66 2094 -17Q2056 32 2006 59Q1956 86 1891 86ZM2253 -363Q2266 -364 2277 -370Q2288 -376 2288 -384Q2288 -389 2284 -389Q2279 -389 2271 -383Q2263 -378 2253 -363ZM2368 2Q2349 2 2334 -10Q2320 -22 2320 -46Q2320 -67 2329 -90Q2338 -113 2353 -133Q2368 -154 2387 -166Q2406 -179 2425 -179Q2434 -179 2444 -174Q2452 -168 2452 -154Q2452 -142 2443 -127Q2434 -112 2416 -99Q2408 -94 2397 -88Q2386 -84 2374 -80Q2362 -77 2355 -77Q2352 -71 2350 -61Q2348 -51 2348 -40Q2348 -28 2353 -18Q2358 -8 2372 -8Q2388 -8 2402 -18Q2416 -27 2428 -42Q2439 -56 2447 -71Q2455 -86 2460 -96Q2466 -96 2466 -92Q2459 -78 2451 -62Q2442 -45 2431 -31Q2420 -16 2404 -7Q2388 2 2368 2ZM2358 -86Q2366 -86 2382 -91Q2398 -96 2412 -108Q2425 -120 2432 -133Q2439 -147 2439 -156Q2439 -168 2431 -168Q2425 -168 2414 -160Q2404 -152 2388 -132Q2379 -120 2370 -106Q2362 -92 2358 -86ZM2476 4Q2460 4 2454 -4Q2448 -12 2448 -25Q2448 -38 2453 -54Q2458 -71 2465 -92Q2460 -92 2460 -96Q2464 -106 2468 -119Q2473 -132 2473 -148Q2473 -156 2471 -162Q2469 -167 2465 -168Q2465 -168 2470 -169Q2476 -170 2482 -171Q2488 -172 2490 -172Q2492 -172 2495 -173Q2498 -173 2500 -173Q2504 -173 2506 -169Q2508 -165 2508 -152Q2507 -139 2502 -121Q2498 -104 2493 -90Q2486 -74 2481 -56Q2476 -38 2476 -27Q2476 -17 2481 -14Q2485 -12 2488 -12Q2500 -12 2510 -24Q2522 -34 2531 -50Q2541 -66 2548 -80Q2544 -92 2544 -108Q2544 -125 2548 -142Q2552 -160 2561 -172Q2570 -184 2583 -184Q2592 -184 2592 -175Q2592 -173 2588 -158Q2583 -143 2576 -122Q2568 -102 2560 -83Q2558 -79 2556 -75Q2558 -66 2564 -61Q2569 -56 2577 -56Q2587 -56 2596 -65Q2604 -74 2614 -96Q2620 -96 2620 -92Q2612 -72 2601 -60Q2590 -48 2576 -48Q2558 -48 2551 -66Q2542 -48 2531 -32Q2520 -16 2506 -6Q2492 4 2476 4ZM2624 2Q2604 2 2591 -11Q2578 -24 2578 -38Q2578 -49 2584 -59Q2590 -68 2600 -68L2600 -70Q2611 -90 2621 -110Q2632 -131 2644 -154Q2654 -174 2667 -186Q2679 -199 2696 -199Q2700 -199 2706 -197Q2714 -196 2714 -190Q2714 -186 2709 -186Q2706 -186 2701 -188Q2697 -190 2694 -190Q2685 -190 2678 -179Q2672 -168 2672 -156Q2672 -142 2676 -131Q2681 -120 2687 -110Q2693 -100 2698 -90Q2702 -80 2702 -68Q2702 -44 2693 -29Q2684 -14 2668 -7H2669Q2696 -7 2713 -32Q2730 -56 2747 -96Q2753 -96 2753 -92Q2744 -70 2732 -48Q2720 -26 2705 -12Q2690 2 2667 2Q2658 2 2650 0Q2638 2 2624 2ZM2617 -51Q2617 -39 2622 -28Q2628 -17 2642 -12Q2656 -19 2663 -35Q2670 -50 2670 -68Q2670 -82 2667 -96Q2664 -110 2661 -124Q2658 -138 2658 -150Q2658 -153 2658 -156Q2658 -158 2658 -161Q2650 -148 2640 -130Q2631 -112 2622 -95Q2614 -78 2607 -68Q2617 -66 2617 -51ZM2600 -26Q2600 -18 2606 -12Q2612 -6 2622 -6Q2628 -6 2632 -7Q2622 -14 2615 -24Q2609 -34 2609 -46Q2604 -42 2602 -36Q2600 -31 2600 -26ZM2784 2Q2765 2 2750 -10Q2736 -22 2736 -46Q2736 -67 2745 -90Q2754 -113 2769 -133Q2784 -154 2803 -166Q2822 -179 2841 -179Q2850 -179 2860 -174Q2868 -168 2868 -154Q2868 -142 2859 -127Q2850 -112 2832 -99Q2824 -94 2813 -88Q2802 -84 2790 -80Q2778 -77 2771 -77Q2768 -71 2766 -61Q2764 -51 2764 -40Q2764 -28 2769 -18Q2774 -8 2788 -8Q2804 -8 2818 -18Q2832 -27 2844 -42Q2855 -56 2863 -71Q2871 -86 2876 -96Q2882 -96 2882 -92Q2875 -78 2867 -62Q2858 -45 2847 -31Q2836 -16 2820 -7Q2804 2 2784 2ZM2774 -86Q2782 -86 2798 -91Q2814 -96 2828 -108Q2841 -120 2848 -133Q2855 -147 2855 -156Q2855 -168 2847 -168Q2841 -168 2830 -160Q2820 -152 2804 -132Q2795 -120 2786 -106Q2778 -92 2774 -86ZM2876 -98Q2880 -106 2886 -125Q2893 -144 2900 -167Q2907 -190 2910 -210Q2912 -218 2916 -222Q2920 -226 2924 -226Q2931 -226 2936 -220Q2942 -214 2942 -202Q2942 -188 2934 -178Q2926 -168 2914 -159Q2918 -158 2924 -158Q2930 -158 2936 -158Q2960 -158 2982 -161Q2984 -158 2984 -156Q2984 -150 2980 -140Q2976 -130 2972 -122Q2970 -118 2964 -106Q2958 -94 2951 -79Q2944 -64 2939 -50Q2934 -36 2934 -26Q2934 -13 2944 -13Q2954 -13 2971 -35Q2988 -58 3005 -96Q3011 -96 3011 -92Q3006 -78 2997 -62Q2989 -46 2979 -32Q2969 -18 2958 -9Q2946 0 2934 0Q2924 0 2914 -7Q2905 -15 2905 -32Q2905 -48 2911 -63Q2917 -78 2924 -90Q2932 -104 2938 -114Q2944 -124 2944 -130Q2944 -138 2933 -142Q2922 -146 2904 -147Q2894 -124 2890 -113Q2886 -102 2882 -92Q2874 -92 2876 -98Z' };   // "Merhaba Kevser" (Great Vibes, SIL OFL)
+
+  var it = 0, hurry = false, leave = 0, LEAVE = 2.6, gardenOn = true;
+  var plants = [], clumps = [], grassSpr, field = [], farBake = null;
+  var flies = [], textSpr = null, textBox = null, moonSpr = null, moonAt = { x: 0, y: 0, r: 0 };
+  function smooth(t) { t = clamp(t); return t * t * (3 - 2 * t); }
+  function mixRGB(a, b, t) { return [lerp(a[0], b[0], t) | 0, lerp(a[1], b[1], t) | 0, lerp(a[2], b[2], t) | 0]; }
+  function rgba(c, a) { return 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + a + ')'; }
+
+  /* Bitki çizimleri: her türün bir gündüz, bir de ışıldayan gece hali var */
+  function roundPetal(x, L, w) {
+    x.beginPath(); x.moveTo(0, 0);
+    x.bezierCurveTo(-w * .55, -L * .25, -w * .72, -L * 1.0, -w * .08, -L);
+    x.quadraticCurveTo(0, -L * .96, w * .08, -L);
+    x.bezierCurveTo(w * .72, -L * 1.0, w * .55, -L * .25, 0, 0); x.closePath();
+  }
+  function ring(x, n, L, w, pal, turn, notched, glow) {
+    for (var i = 0; i < n; i++) {
+      x.save(); x.rotate(turn + i * TAU / n);
+      var gr = x.createLinearGradient(0, 0, 0, -L);
+      gr.addColorStop(0, pal[0]); gr.addColorStop(.55, pal[1]); gr.addColorStop(1, pal[2]);
+      if (notched) petalPath(x, L); else roundPetal(x, L, w);
+      x.shadowColor = 'rgba(40,0,24,.5)'; x.shadowBlur = 9;
+      x.fillStyle = gr; x.fill();
+      x.shadowColor = glow ? pal[3] : 'transparent'; x.shadowBlur = glow ? 10 : 0;
+      x.strokeStyle = pal[3]; x.globalAlpha = glow ? .95 : .4; x.lineWidth = glow ? 1.8 : 1.1; x.stroke();
+      x.globalAlpha = .2; x.shadowBlur = 0; x.lineWidth = .9;
+      for (var v = -1; v <= 1; v++) {
+        x.beginPath(); x.moveTo(0, -L * .15); x.quadraticCurveTo(v * w * .2, -L * .5, v * w * .25, -L * .86); x.stroke();
+      }
+      x.restore();
+    }
+  }
+  function heart(x, r, a, b, rnd) {
+    x.fillStyle = a; x.beginPath(); x.arc(0, 0, r, 0, TAU); x.fill();
+    x.fillStyle = b;
+    for (var i = 0; i < 34; i++) {
+      var q = rnd() * TAU, d = Math.sqrt(rnd()) * r * 1.25;
+      x.beginPath(); x.arc(Math.cos(q) * d, Math.sin(q) * d, 1.9, 0, TAU); x.fill();
+    }
+  }
+  var SPECIES = [
+    // tür, gündüz [iç, orta, uç, kenar], gece
+    ['rose',   ['#b4324e', '#ee8d9c', '#ffd3cf', '#fff1ea'], ['#6d1450', '#e0468f', '#ff9cc6', '#ffd6e8']],  // şakayık
+    ['rose',   ['#b93a22', '#f0825a', '#ffc49a', '#ffe6cc'], ['#7a1a3a', '#e85f78', '#ffab9c', '#ffdcc8']],  // mercan
+    ['rose',   ['#5c0a1c', '#a81a34', '#d94a55', '#f79a94'], ['#4d0830', '#b81e5e', '#f0568a', '#ffb3cc']],  // koyu gül
+    ['cosmos', ['#8a1240', '#cf2f6b', '#ee7ea4', '#ffd0de'], ['#5a1468', '#b53ab0', '#ee8ae0', '#ffd6fa']],  // kozmos
+    ['sakura', ['#d77d93', '#f8c9cf', '#fff1ec', '#ffffff'], ['#a83c78', '#f0a0c4', '#ffe4ee', '#ffffff']],  // sakura
+    ['daisy',  ['#e9d9bf', '#fbf3e4', '#ffffff', '#ffffff'], ['#7f8fd6', '#c6d2ff', '#f6f8ff', '#ffffff']],  // papatya
+    ['spike',  ['#5b4599', '#8a72cc', '#b9a4ea', '#e2d6ff'], ['#4a3fb4', '#8a86f4', '#c4c6ff', '#eef0ff']]   // lavanta
+  ];
+  var BS = 2, PW = 240, PH = 400, HX = 120, HY = 112, HR = 92;
+
+  function bakePlant(sp, night, seed) {
+    var c = makeCanvas(PW * BS, PH * BS), x = c.getContext('2d'), rnd = seeded(seed), i;
+    x.scale(BS, BS);
+    var kind = sp[0], pal = night ? sp[2] : sp[1];
+    var g0 = night ? '#0d2a30' : '#33521f', g1 = night ? '#2f7a78' : '#7f9c41';
+    // sap ve yapraklar
+    var st = x.createLinearGradient(0, HY, 0, PH); st.addColorStop(0, g1); st.addColorStop(1, g0);
+    x.strokeStyle = st; x.lineWidth = 6; x.lineCap = 'round';
+    x.beginPath(); x.moveTo(HX, HY); x.quadraticCurveTo(HX + 14, 260, HX - 4, PH); x.stroke();
+    [[238, 1, 78], [286, -1, 92], [338, 1, 84]].forEach(function (l) {
+      x.save(); x.translate(HX + 5, l[0]); x.rotate(l[1] * (.85 + rnd() * .35)); x.scale(1, 1);
+      var q = x.createLinearGradient(0, 0, 0, -l[2]); q.addColorStop(0, g0); q.addColorStop(1, g1);
+      x.fillStyle = q; x.beginPath(); x.moveTo(0, 0);
+      x.quadraticCurveTo(-l[2] * .32, -l[2] * .5, 0, -l[2]); x.quadraticCurveTo(l[2] * .32, -l[2] * .5, 0, 0); x.fill();
+      x.strokeStyle = night ? 'rgba(150,240,226,.45)' : 'rgba(226,236,160,.4)'; x.lineWidth = 1.2;
+      x.beginPath(); x.moveTo(0, 0); x.lineTo(0, -l[2] * .92); x.stroke(); x.restore();
+    });
+    if (night) {
+      var gl = x.createRadialGradient(HX, HY, 20, HX, HY, 112);
+      gl.addColorStop(0, 'rgba(255,140,200,.34)'); gl.addColorStop(1, 'rgba(255,140,200,0)');
+      x.fillStyle = gl; x.fillRect(0, 0, PW, 230);
+    }
+    x.save(); x.translate(HX, HY);
+    if (kind === 'spike') {
+      for (i = 0; i < 46; i++) {
+        var u = i / 46, yy = lerp(150, -92, u), ww = lerp(25, 7, u);
+        x.fillStyle = pal[1 + (rnd() * 2 | 0)]; x.strokeStyle = pal[3]; x.globalAlpha = .95;
+        if (night) { x.shadowColor = pal[1]; x.shadowBlur = 8; }
+        x.beginPath(); x.ellipse((rnd() - .5) * 2 * ww, yy, 6.5, 9.5, (rnd() - .5) * 1.4, 0, TAU); x.fill();
+        x.globalAlpha = .4; x.lineWidth = .8; x.stroke();
+      }
+    } else {
+      x.rotate((rnd() - .5) * .3); x.scale(1, .88); x.rotate(rnd() * TAU);
+      if (kind === 'rose') {
+        [[1, 9, .74], [.85, 8, .70], [.69, 7, .62], [.53, 6, .54], [.37, 5, .42], [.22, 4, .3]].forEach(function (q, n) {
+          ring(x, q[1], HR * q[0], HR * q[2], n > 3 ? [pal[0], pal[0], pal[1], pal[3]] : pal, n * .47 + rnd() * .3, false, night);
+        });
+      } else if (kind === 'cosmos') {
+        ring(x, 8, HR, HR * .60, pal, 0, false, night);
+        heart(x, 15, night ? '#ffb95e' : '#e0962a', night ? '#fff0c0' : '#ffd772', rnd);
+      } else if (kind === 'sakura') {
+        ring(x, 5, HR * .96, HR * .6, pal, 0, true, night);
+        x.fillStyle = pal[0]; x.globalAlpha = .55; x.beginPath(); x.arc(0, 0, 15, 0, TAU); x.fill(); x.globalAlpha = 1;
+        heart(x, 7, '#f0b070', '#ffe3a8', rnd);
+      } else {
+        ring(x, 15, HR * .92, HR * .25, pal, .2, false, night);
+        ring(x, 13, HR * .80, HR * .24, pal, 0, false, night);
+        heart(x, 19, night ? '#ffc76a' : '#e3a12c', night ? '#fff2c6' : '#ffdf86', rnd);
+      }
+    }
+    x.restore();
+    fadeFoot(x, PW, 330, PH);
+    return c;
+  }
+  function fadeFoot(x, w, y0, y1) {
+    var f = x.createLinearGradient(0, y0, 0, y1);
+    f.addColorStop(0, 'rgba(0,0,0,0)'); f.addColorStop(1, '#000');
+    x.globalCompositeOperation = 'destination-out'; x.globalAlpha = 1; x.shadowBlur = 0;
+    x.fillStyle = f; x.fillRect(0, y0, w, y1 - y0 + 1); x.globalCompositeOperation = 'source-over';
+  }
+  function bakeGrass(night) {
+    var c = makeCanvas(460 * BS, 300 * BS), x = c.getContext('2d'), rnd = seeded(5), i;
+    x.scale(BS, BS);
+    var cols = night ? ['#0c2630', '#123a42', '#1b5054', '#0f3038'] : ['#3e5a22', '#5d7a2c', '#86993f', '#a8a552'];
+    for (i = 0; i < 120; i++) {
+      var bx = 60 + rnd() * 340, h = (110 + rnd() * 180) * (1 - Math.pow(Math.abs(bx - 230) / 230, 2) * .5), lean = (rnd() - .5) * 130, w = 2.6 + rnd() * 3.4;
+      x.fillStyle = cols[rnd() * 4 | 0]; x.beginPath(); x.moveTo(bx - w, 300);
+      x.quadraticCurveTo(bx + lean * .15, 300 - h * .6, bx + lean, 300 - h);
+      x.quadraticCurveTo(bx + lean * .15 + w, 300 - h * .55, bx + w, 300); x.fill();
+    }
+    fadeFoot(x, 460, 215, 300);
+    return c;
+  }
+  function bakeClump(mix, night, seed) {
+    var c = makeCanvas(360 * BS, 190 * BS), x = c.getContext('2d'), rnd = seeded(seed), i;
+    x.scale(BS, BS); x.imageSmoothingQuality = 'high';
+    for (i = 0; i < 9; i++) {
+      var gw = 150 + rnd() * 60;
+      x.globalAlpha = .9; x.drawImage(grassSpr[night], rnd() * 190 - 10, 62 + rnd() * 20, gw, 110);
+    }
+    x.globalAlpha = 1;
+    for (i = 0; i < 30; i++) {
+      var d = i / 30, s = lerp(.15, .235, d) * (.85 + rnd() * .3);
+      var px = 24 + rnd() * 312, edge = 1 - Math.pow(Math.abs(px - 180) / 180, 3);
+      var spr = plants[mix[rnd() * mix.length | 0]][night];
+      x.drawImage(spr, px - PW * s / 2, lerp(46, 104, d) - 22 * edge - rnd() * 14, PW * s, PH * s);
+    }
+    fadeFoot(x, 360, 140, 190);
+    return c;
+  }
+  function bakeGarden() {
+    plants = SPECIES.map(function (s, i) { return [bakePlant(s, 0, 60 + i), bakePlant(s, 1, 60 + i)]; });
+    grassSpr = [bakeGrass(0), bakeGrass(1)];
+    clumps = [[0, 4, 4, 5], [1, 1, 0, 5], [2, 3, 0], [6, 6, 4, 5], [0, 3, 4, 1]].map(function (m, i) {
+      return [bakeClump(m, 0, 80 + i), bakeClump(m, 1, 80 + i)];
+    });
+  }
+
+  /* Kamera: yüksekten, hafif dönerek süzülüp çiçeklerin hizasına iner */
+  function camera(u) {
+    u = clamp(u);
+    var k = 1 - Math.pow(1 - u, 2.3), kh = 1 - Math.pow(1 - u, 2.9);
+    return { x: lerp(3.4, 0, k), y: lerp(8.6, 1.34, kh), z: lerp(-17, 0, k), yaw: .30 * Math.pow(1 - k, 1.2), hy: lerp(.17, .655, smooth(u * 1.02)) * H };
+  }
+  function focal() { return Math.max(H * .95, W * .62); }
+
+  function buildField() {
+    var rnd = seeded(77), F = focal(), cams = [], i, x, z;
+    for (i = 0; i <= 12; i++) cams.push(camera(i / 12));
+    function seen(x, z, r) {
+      for (var j = 0; j < cams.length; j++) {
+        var c = cams[j], dx = x - c.x, dz = z - c.z, co = Math.cos(c.yaw), si = Math.sin(c.yaw);
+        var X = co * dx - si * dz, Z = si * dx + co * dz;
+        if (Z > .6 && Math.abs(X) - r < Z * W / (2 * F)) return true;
+      }
+      return false;
+    }
+    function patch(x, z) {       // lale tarlası gibi renk öbekleri
+      return Math.sin(x * .33 + 1.7) + Math.sin(z * .41 + x * .13) + Math.sin((x - z) * .19 + 4);
+    }
+    field = [];
+    var wide = W / F > 1, step = wide ? .92 : .74;
+    for (z = -13; z < 11; z += step) for (x = -26; x < 26; x += step) {
+      var px = x + (rnd() - .5) * step * 1.1, pz = z + (rnd() - .5) * step * 1.1, q = rnd(), s = rnd(), e = rnd(), f = rnd();
+      if (!seen(px, pz, .4)) continue;
+      var m = patch(px, pz), sp;
+      if (q < (pz > -1.5 ? .78 : .42)) sp = (e * 7919 % 1) * 7 | 0;
+      else sp = m > 1.1 ? 2 : m > .5 ? 3 : m > -.1 ? 0 : m > -.7 ? 4 : m > -1.3 ? 1 : 6;
+      field.push({ x: px, z: pz, sp: sp, s: lerp(.72, 1.16, s), flip: f < .5 ? -1 : 1, seed: e * TAU, at: f, far: false });
+    }
+    for (z = -13.5; z < 11; z += step * 1.25) for (x = -26; x < 26; x += step * 1.55) {
+      var gx = x + (rnd() - .5) * step * 1.3, gz = z + (rnd() - .5) * step, gs = rnd(), gf = rnd();
+      if (!seen(gx, gz, .8)) continue;
+      field.push({ x: gx, z: gz, sp: -1, s: lerp(.8, 1.15, gs), flip: gf < .5 ? -1 : 1, seed: gs * TAU, at: gf, far: false });
+    }
+    var stepF = wide ? 2.5 : 1.75;
+    for (z = -12; z < 52; z += stepF * lerp(.62, 1.25, clamp(z / 50))) for (x = -52; x < 52; x += stepF) {
+      var cx = x + (rnd() - .5) * 1.5, cz = z + (rnd() - .5) * 1.2, a = rnd(), b = rnd();
+      if (cz < 10.8 && (cz > -3 || a < .35)) { continue; }
+      if (!seen(cx, cz, 1.6)) continue;
+      var mm = patch(cx, cz);
+      field.push({ x: cx, z: cz, sp: a < .25 ? 4 : mm > .9 ? 2 : mm > .2 ? 0 : mm > -.6 ? 1 : mm > -1.2 ? 3 : 4, s: lerp(.85, 1.2, b), flip: a < .5 ? -1 : 1, seed: b * TAU, at: a, far: true });
+    }
+    farBake = null;
+  }
+
+  function drawItem(c, o, night, lift) {
+    var A = o.A * (fin && o.z < 4.4 && Math.abs(W / 2 + o.x * focal() / Math.max(1.2, o.z) - A1.x) - .24 * focal() / Math.max(1.2, o.z) < A1.s * .17 ? 1 - finE : 1) * (o.Z < 1.75 ? smooth((o.Z - 1.15) / .6) : 1)   /* göze çok yaklaşan çiçek erir */;
+    if (A <= 0) return;
+    var n = smooth((night * 1.5 - o.at * .5)), set = o.far ? clumps[o.sp] : o.sp < 0 ? grassSpr : plants[o.sp];
+    var ww = (o.far ? 3.1 : o.sp < 0 ? 1.75 : .62) * o.s * o.S, hh = (o.far ? 1.45 : o.sp < 0 ? .78 : 1.03) * o.s * o.S;
+    var shear = o.far || calm ? 0 : (Math.sin(now * 1.15 + o.seed) * .035 + gust * .035);
+    var K = c === g ? D * Q : D;
+    c.setTransform(K * o.flip, 0, -K * shear, K, K * (o.X - par.x * o.S * .11), K * (o.Y + lift - par.y * o.S * .035 + sink * o.S * .5));
+    if (n < 1) { c.globalAlpha = A; c.drawImage(set[0], -ww / 2, -hh, ww, hh); }
+    if (n > 0) { c.globalAlpha = A * n; c.drawImage(set[1], -ww / 2, -hh, ww, hh); }
+  }
+
+  var SKY = [ // üst, orta, ufuk, sis
+    [[186, 132, 88], [226, 170, 108], [255, 222, 164], [236, 190, 138]],
+    [[132, 74, 104], [214, 104, 104], [255, 168, 112], [238, 142, 112]],
+    [[38, 34, 82], [98, 62, 118], [196, 104, 128], [128, 76, 118]]
+  ];
+  var NIGHTFOG = [34, 38, 78];
+
+  function drawGarden() {
+    var c = camera(fin ? lerp(.60, 1, finE) : it / IN.glide), F = focal(), i, o;
+    var night = smooth((it - IN.dusk) / IN.duskDur);
+    sink = fin ? 1 - finE : smooth(leave);
+    var lift = sink * H * (fin ? .78 : .62), hy = c.hy + lift;
+    var sc = clamp((it - .6) / (IN.dusk + IN.duskDur * .55)) * 2, s0 = Math.min(1, sc | 0), sf = sc - s0;
+    var col = [0, 1, 2, 3].map(function (n) { return mixRGB(SKY[s0][n], SKY[s0 + 1][n], sf); });
+    var dayA = 1 - smooth((it - IN.dusk - 1) / (IN.duskDur - .6));
+    var base = D * Q;
+
+    // gündüz gökyüzü: söndükçe arkadaki gece belirir
+    g.setTransform(base, 0, 0, base, 0, 0);
+    if (dayA > 0) {
+      var gr = g.createLinearGradient(0, 0, 0, Math.max(40, c.hy));
+      gr.addColorStop(0, rgba(col[0], 1)); gr.addColorStop(.55, rgba(col[1], 1)); gr.addColorStop(1, rgba(col[2], 1));
+      g.globalAlpha = dayA; g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    }
+    // toprak
+    var fog = mixRGB(col[3], NIGHTFOG, night);
+    var gd = g.createLinearGradient(0, hy, 0, Math.max(hy + 1, H));
+    var gap = clamp(c.y * F / 66 / Math.max(1, H - hy));   // tarlanın bittiği yere kadar sis
+    gd.addColorStop(0, rgba(mixRGB(col[2], NIGHTFOG, night), 1));
+    gd.addColorStop(gap * .9, rgba(mixRGB(col[2], fog, .6), 1));
+    gd.addColorStop(Math.min(1, gap + .12), rgba(mixRGB([120, 112, 62], [20, 38, 62], night), 1));
+    gd.addColorStop(1, rgba(mixRGB([52, 70, 30], [7, 18, 28], night), 1));
+    g.globalAlpha = 1; g.fillStyle = gd; g.fillRect(0, hy, W, Math.max(0, H - hy));
+
+    if (dayA > 0) {
+      var sx = W * .74, sy = c.hy - H * .02 + it * H * .012, R = Math.max(W, H) * .5;
+      var sun = g.createRadialGradient(sx, sy, 0, sx, sy, R);
+      sun.addColorStop(0, 'rgba(255,246,214,.95)'); sun.addColorStop(.1, 'rgba(255,232,180,.55)'); sun.addColorStop(1, 'rgba(255,214,150,0)');
+      g.globalAlpha = dayA * (1 - sc / 2); g.fillStyle = sun; g.fillRect(0, 0, W, H);
+    }
+
+    // izdüşüm + derinlik sırası
+    var co = Math.cos(c.yaw), si = Math.sin(c.yaw), vis = [], still = it >= IN.glide && night >= 1 && (!fin || finE >= 1);
+    for (i = 0; i < field.length; i++) {
+      o = field[i];
+      if (still && farBake && o.far) continue;
+      var dx = o.x - c.x, dz = o.z - c.z, X = co * dx - si * dz, Z = si * dx + co * dz;
+      if (Z < 1.16) continue;
+      o.S = F / Z; o.X = W / 2 + X * o.S; o.Y = c.hy + c.y * o.S; o.Z = Z;
+      var hw = (o.far ? 1.7 : 1) * o.S;
+      if (o.X + hw < 0 || o.X - hw > W || o.Y - 1.6 * o.S > H) continue;
+      o.A = o.far ? clamp((56 - Z) / 12) : 1;
+      vis.push(o);
+    }
+    vis.sort(function (a, b) { return b.Z - a.Z; });
+    front = [];
+    if (fin) while (vis.length && vis[vis.length - 1].Z < 3.1) front.unshift(vis.pop());   // buketin önünde kalanlar
+    frontLift = lift;
+
+    if (still && !farBake) {     // kamera durdu: uzak tarla tek resme iner
+      farBake = makeCanvas(W * D, H * D);
+      var fx = farBake.getContext('2d');
+      var misted = false;
+      for (i = 0; i < vis.length; i++) if (vis[i].far) {
+        if (!misted && vis[i].Z < 13) { fogBand(fx, D, c.hy, fog); misted = true; }
+        drawItem(fx, vis[i], night, 0);
+      }
+    }
+    if (still) {
+      g.setTransform(base, 0, 0, base, 0, 0); g.globalAlpha = 1;
+      g.drawImage(farBake, 0, lift, W, H);
+      for (i = 0; i < vis.length; i++) if (!vis[i].far) drawItem(g, vis[i], night, lift);
+    } else {
+      var hazed = false;
+      for (i = 0; i < vis.length; i++) {
+        if (!hazed && vis[i].Z < 13) { fogBand(g, base, hy, fog); hazed = true; }
+        drawItem(g, vis[i], night, lift);
+      }
+    }
+    g.setTransform(base, 0, 0, base, 0, 0);
+    shadeFoot(night);
+  }
+  function shadeFoot(night) {    // altta hafif kararma
+    var vg = g.createLinearGradient(0, H * .72, 0, H);
+    vg.addColorStop(0, 'rgba(6,8,20,0)'); vg.addColorStop(1, 'rgba(6,8,20,' + lerp(.22, .6, night) * (1 - sink) + ')');
+    g.globalAlpha = 1; g.fillStyle = vg; g.fillRect(0, H * .72, W, H * .28);
+  }
+  function fogBand(c, K, hy, fog) {
+    c.setTransform(K, 0, 0, K, 0, 0); c.globalAlpha = 1;
+    var h = H * .13, b = c.createLinearGradient(0, hy - h * .5, 0, hy + h);
+    b.addColorStop(0, rgba(fog, 0)); b.addColorStop(.36, rgba(fog, .62)); b.addColorStop(1, rgba(fog, 0));
+    c.fillStyle = b; c.fillRect(0, hy - h * .5, W, h * 1.5);
+  }
+
+  /* Ateşböcekleri */
+  function buildText(SCRIPT, cssVar, last) {
+    var side = W > H && H <= 520;
+    var bw = SCRIPT.b[2] - SCRIPT.b[0], bh = SCRIPT.b[3] - SCRIPT.b[1];
+    var tw = Math.min(W * .86, side ? W * .46 : 560), k = tw / bw, th = bh * k;
+    var ty = side ? H * .10 : Math.max(moonAt.y + moonAt.r + 14, H * .325 - th / 2);
+    if (last) {
+      tw = Math.min(W * .9, side ? W * .46 : 640); k = tw / bw; th = bh * k;
+      ty = side ? H * .13 : moonAt.y + moonAt.r + Math.max(10, H * .018);
+    }
+    textBox = { x: last && side ? W * .75 - tw / 2 : (W - tw) / 2, y: ty, w: tw, h: th };
+    if (last) { msgTop = ty - 8; }
+    stage.style.setProperty(cssVar, Math.round(ty + th + (side ? 4 : 12)) + 'px');
+
+    var P = Math.max(2, D), pad = 14, c = makeCanvas((tw + pad * 2) * P, (th + pad * 2) * P), x = c.getContext('2d'), path = new Path2D(SCRIPT.p);
+    x.setTransform(k * P, 0, 0, k * P, (pad - SCRIPT.b[0] * k) * P, (pad - SCRIPT.b[1] * k) * P);
+    x.fillStyle = '#fff'; x.fill(path);
+    var d = x.getImageData(0, 0, c.width, c.height).data, rnd = seeded(9), cand = [], i, j;
+    for (j = 0; j < c.height; j++) for (i = 0; i < c.width; i++) if (d[(j * c.width + i) * 4 + 3] > 120) cand.push(j * c.width + i);
+    for (i = cand.length - 1; i > 0; i--) { j = rnd() * (i + 1) | 0; var tmp = cand[i]; cand[i] = cand[j]; cand[j] = tmp; }
+    var gap = Math.max(last ? 1.9 : 2.1, tw / (last ? 185 : 150)) * P, grid = {}, pts = [];
+    for (i = 0; i < cand.length && pts.length < (last ? 1100 : 950); i++) {
+      var X = cand[i] % c.width, Y = cand[i] / c.width | 0, gx = X / gap | 0, gy = Y / gap | 0, ok = true;
+      for (var a = -1; a <= 1 && ok; a++) for (var b = -1; b <= 1 && ok; b++) {
+        var q = grid[(gx + a) + ',' + (gy + b)];
+        if (q) for (j = 0; j < q.length; j++) if (Math.hypot(q[j][0] - X, q[j][1] - Y) < gap) { ok = false; break; }
+      }
+      if (!ok) continue;
+      (grid[gx + ',' + gy] = grid[gx + ',' + gy] || []).push([X, Y]);
+      pts.push([X / P - pad, Y / P - pad]);
+    }
+    // noktaların altında okunurluk için yumuşak ışık
+    x.clearRect(-1e4, -1e4, 2e4, 2e4);
+    x.shadowColor = 'rgba(255,196,170,.95)'; x.shadowBlur = 9 * P; x.fillStyle = 'rgba(255,232,206,.62)'; x.fill(path);
+    textSpr = { c: c, pad: pad, P: P };
+
+    rnd = seeded(21);
+    flies = pts.map(function (p) {
+      return {
+        tx: textBox.x + p[0], ty: textBox.y + p[1], u: p[0] / tw,
+        hx: rnd() * W * 1.2 - W * .1, hy: H * (.30 + Math.pow(rnd(), .8) * .62),
+        on: last ? .5 + rnd() * 2.4 : 4.2 + rnd() * 2.2, d: rnd(), s: rnd() * TAU, r: .75 + rnd() * .6, curl: (rnd() - .5) * 2
+      };
+    });
+    for (i = 0; i < 46; i++) flies.push({
+      free: true, hx: rnd() * W, hy: H * (.16 + rnd() * .8), on: last ? .4 + rnd() * 3 : 4 + rnd() * 3, d: rnd(), s: rnd() * TAU, r: 1 + rnd() * .9, curl: (rnd() - .5) * 2
+    });
+  }
+
+  function drawFlies(ck, wr, leave) {   // ck: saat, wr: yazmaya başlama anı
+    if (!fin && ck < 4) return;
+    var i, f, x, y, a, k, K = D * Q;
+    g.setTransform(K, 0, 0, K, 0, 0);
+    var done = clamp((ck - wr - 1.5) / (IN.writeDur * .8 + .3)), out = leave ? clamp(leave * 5) : 0;
+    if (done > 0 && out < 1) {
+      var t = textSpr, sw = t.c.width * done;
+      g.globalAlpha = (1 - out) * (fin ? .72 : .5) * clamp(done * 3);
+      if (sw >= 1) g.drawImage(t.c, 0, 0, sw, t.c.height, textBox.x - t.pad, textBox.y - t.pad, sw / t.P, t.c.height / t.P);
+    }
+    g.globalCompositeOperation = 'lighter';
+    for (i = 0; i < flies.length; i++) {
+      f = flies[i];
+      a = clamp((ck - f.on) / 1.2);
+      if (a <= 0) continue;
+      x = f.hx + Math.sin(now * .5 + f.s) * 16 + Math.sin(now * .23 + f.s * 2) * 14;
+      y = f.hy + Math.cos(now * .43 + f.s) * 12 - (ck - f.on) * 3 * (f.free ? 0 : 1);
+      var tw = .62 + .38 * Math.sin(now * (1.6 + f.d * 2) + f.s * 3), size = f.r;
+      if (!f.free) {
+        k = clamp((ck - wr - f.u * IN.writeDur * .8 - f.d * .5) / 1.5);
+        if (k > 0) {
+          var e = easeInOut(k), sw2 = Math.sin(Math.PI * k) * f.curl;
+          var dx = f.tx - x, dy = f.ty - y;
+          x += dx * e - dy * sw2 * .22; y += dy * e + dx * sw2 * .22;
+          if (k >= 1 && !calm) { x += Math.sin(now * 1.7 + f.s) * .35; y += Math.cos(now * 1.5 + f.s) * .35; }
+        } else a *= .75;
+      }
+      if (leave) {               // hediyeye doğru akıp dalların çıkacağı yerde toplanırlar
+        k = clamp((leave * LEAVE - f.d * .7) / 1.55);
+        var ee = k * k * (3 - 2 * k), ang = (1 - ee) * ee * 5.2 * (f.curl > 0 ? 1 : .6);
+        var GY = OY + S * .33, vx = (x - OX) * (1 - ee), vy = (y - GY) * (1 - ee), cs = Math.cos(ang), sn = Math.sin(ang);
+        x = OX + vx * cs - vy * sn; y = GY + vx * sn + vy * cs;
+        a *= 1 - smooth((k - .82) / .18);
+        if (a <= 0) continue;
+      }
+      if (touch.k > .01) {       // parmağın çevresinde aralanırlar
+        var tx0 = x - touch.x, ty0 = y - touch.y, td = Math.hypot(tx0, ty0) || 1;
+        if (td < 84) { var pu = (1 - td / 84) * 40 * touch.k; x += tx0 / td * pu; y += ty0 / td * pu; }
+      }
+      var R = size * 4.6;
+      g.globalAlpha = a * tw * .7; g.drawImage(flySpr, x - R, y - R, R * 2, R * 2);
+      g.globalAlpha = a * (.55 + tw * .45); g.drawImage(dotSpr, x - size * .72, y - size * .72, size * 1.44, size * 1.44);
+    }
+    if (leave) {                 // dalların doğduğu yerde küçük bir parıltı
+      k = Math.sin(Math.PI * clamp((leave * LEAVE - .7) / 1.9));
+      g.globalAlpha = k * .9; var B = S * .26 * (.6 + k * .6); g.drawImage(glowSpr, OX - B, OY + S * .33 - B, B * 2, B * 2);
+    }
+    g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+  }
+  var dotSpr = (function () {
+    var c = makeCanvas(24, 24), x = c.getContext('2d');
+    x.fillStyle = '#fff6e2'; x.beginPath(); x.arc(12, 12, 10.5, 0, TAU); x.fill(); return c;
+  })();
+  var flySpr = (function () {
+    var c = makeCanvas(48, 48), x = c.getContext('2d'), r = x.createRadialGradient(24, 24, 0, 24, 24, 24);
+    r.addColorStop(0, 'rgba(255,236,196,.9)'); r.addColorStop(.25, 'rgba(255,206,150,.34)'); r.addColorStop(1, 'rgba(255,180,150,0)');
+    x.fillStyle = r; x.fillRect(0, 0, 48, 48); return c;
+  })();
+
+  function drawMoon() {
+    var k = easeOut(clamp((it - IN.moon) / IN.moonDur)), z = moonSpr.width / D;
+    if (k <= 0) return;
+    g.globalAlpha = clamp(k * 2.5);
+    g.drawImage(moonSpr, moonAt.x - z / 2 - par.x * 3, moonAt.y - z / 2 - par.y * 2 + (1 - k) * H * .42, z, z);
+    g.globalAlpha = 1;
+  }
+
+  /* ═════════ Final: rüzgâr, yapraklar ve bahçenin içinde buket ═════════ */
+  var FIN = { move: .7, moveDur: 4.8, write: 3.6, text: 7.2 };
+  var fin = false, ft = 0, finE = 0, sink = 0, front = [], frontLift = 0, told = false;
+  var par = { x: 0, y: 0, tx: 0, ty: 0 }, touch = { x: 0, y: 0, k: 0, down: false };
+  var rush = [], rushWait = 0, softPetal = [], nearPlant = [], frame3 = [], bokeh = [];
+
+  // Bulanıklık: küçültüp yeniden büyüterek (Safari'de canvas filter yok)
+  function soften(src, f) {
+    var w = src.width, h = src.height;
+    var a = makeCanvas(w / 2, h / 2); a.getContext('2d').drawImage(src, 0, 0, a.width, a.height);
+    var b = makeCanvas(w / f, h / f), bx = b.getContext('2d'); bx.imageSmoothingQuality = 'high'; bx.drawImage(a, 0, 0, b.width, b.height);
+    var c = makeCanvas(w / f * 2, h / f * 2), cx = c.getContext('2d'); cx.imageSmoothingQuality = 'high'; cx.drawImage(b, 0, 0, c.width, c.height);
+    var d = makeCanvas(w / f * 4, h / f * 4), dx = d.getContext('2d'); dx.imageSmoothingQuality = 'high'; dx.drawImage(c, 0, 0, d.width, d.height);
+    return d;
+  }
+
+  function placeFinale(side) {
+    if (side) A1 = { s: A0.s * .94, x: A0.x, y: A0.y + H * .03 };
+    else {
+      var bw = SCRIPT2.b[2] - SCRIPT2.b[0], th = Math.min(W * .9, 640) / bw * (SCRIPT2.b[3] - SCRIPT2.b[1]);
+      var top = moonAt.y + moonAt.r + Math.max(10, H * .018) + th + 12 + message.offsetHeight;
+      msgBot = top;
+      var s = Math.min(A0.s, (H - top - 12) / 1.53);
+      A1 = { s: s, x: W / 2, y: H - s * .33 };
+    }
+    if (side) msgBot = H * .7;
+  }
+
+  function startFinale() {
+    fin = true; ft = calm ? 30 : 0;
+    if (Q < 1) { Q = 1; pace = .016; sizeScene(); }
+    buildText(SCRIPT2, '--my', true);
+    softPetal = petalSpr.map(function (p) { return soften(p, 4); });
+    nearPlant = [0, 1, 3, 4].map(function (i) { return plants[i][1]; });
+    // göze en yakın çiçekler: sahneyi çerçeveler
+    frame3 = [
+      { x: -.07, y: 1.17, h: .50, i: 2, r: .20 }, { x: 1.08, y: 1.20, h: .52, i: 0, r: -.18 },
+      { x: .09, y: 1.34, h: .46, i: 3, r: .10 }, { x: .93, y: 1.36, h: .46, i: 1, r: -.10 }
+    ];
+    var rnd = seeded(63);
+    for (var i = 0; i < 13; i++) bokeh.push({ x: rnd(), y: .46 + rnd() * .52, r: 12 + rnd() * 24, s: rnd() * TAU, a: .10 + rnd() * .16 });
+  }
+
+  function stepFinale(dt) {
+    ft += dt;
+    finE = easeInOut(clamp((ft - FIN.move) / FIN.moveDur));
+    // kamera hep hafifçe nefes alır; parmak ya da telefonun eğimi yönlendirir
+    var on = calm ? 0 : finE;
+    par.x += ((par.tx + Math.sin(now * .31) * .55) * on - par.x) * Math.min(1, dt * 1.8);
+    par.y += ((par.ty + Math.sin(now * .23 + 1) * .5) * on - par.y) * Math.min(1, dt * 1.8);
+    touch.k += ((touch.down ? 1 : 0) - touch.k) * Math.min(1, dt * (touch.down ? 9 : 2));
+    S = lerp(A0.s, A1.s, finE); OX = lerp(A0.x, A1.x, finE); OY = lerp(A0.y, A1.y, finE);
+    gust += Math.sin(Math.PI * clamp(ft / 4.5)) * 1.7;      // esinti
+    drawGarden();
+    g.globalAlpha = 1;
+    if (!told && ft > FIN.text) { told = true; message.classList.add('show'); }
+  }
+
+  function drawFront(dt) {
+    var i, K = D * Q, o;
+    for (i = 0; i < front.length; i++) drawItem(g, front[i], 1, frontLift);
+    g.setTransform(K, 0, 0, K, 0, 0);
+    for (i = 0; i < frame3.length; i++) {
+      o = frame3[i];
+      var spr = nearPlant[o.i], h = o.h * H * Math.min(1, .72 + W / H * .25), w = h * .6;
+      g.save();
+      g.translate(o.x * W - par.x * 34, o.y * H + (1 - finE) * H * 1.1 - par.y * 12);
+      g.rotate(o.r + (calm ? 0 : Math.sin(now * .8 + i * 2) * .02 + gust * .012));
+      g.globalAlpha = 1; g.drawImage(spr, -w / 2, -h, w, h);
+      g.restore();
+    }
+    g.globalAlpha = 1;
+  }
+
+  // Yaprakların izleyicinin içinden geçişi: derinlikten göze doğru
+  function addRush(wide) {
+    rush.push({
+      a: Math.random() * TAU, rad: wide ? .08 + Math.random() * .42 : .02 + Math.random() * .27,
+      z: wide ? 2.6 + Math.random() : 2.3 + Math.random() * .9, v: wide ? .32 + Math.random() * .22 : .62 + Math.random() * .6,
+      w: (wide ? .12 : .55 + Math.random() * .5), k: Math.random() * 4 | 0, r: Math.random() * TAU, vr: (Math.random() - .5) * 2.4,
+      f: Math.random() * TAU, vf: 1 + Math.random() * 1.8, life: 0
+    });
+  }
+  function drawRush(dt) {
+    if (calm) return;
+    rushWait -= dt;
+    while (rushWait <= 0) {
+      var burst = ft < 2.7;
+      addRush(!burst); rushWait += burst ? .026 : .75 + Math.random() * .5;
+    }
+    var F = Math.max(H, W) * .52, cx = OX, cy = OY - S * .66, i, p;
+    rush.sort(function (a, b) { return b.z - a.z; });
+    for (i = rush.length - 1; i >= 0; i--) if (rush[i].z < .34) rush.splice(i, 1);
+    for (i = 0; i < rush.length; i++) {
+      p = rush[i];
+      p.life += dt; p.z -= p.v * dt * (1 + p.life * .25); p.a += p.w * dt; p.rad += .02 * dt; p.r += p.vr * dt; p.f += p.vf * dt;
+      var q = F / p.z, x = cx + Math.cos(p.a) * p.rad * q - par.x * q * .05, y = cy + Math.sin(p.a) * p.rad * q * .9 + p.life * 10;
+      var size = .084 * q, a = clamp(p.life * 2.2) * clamp((p.z - .34) / .28);
+      if (x < -size || x > W + size || y < -size || y > H + size) continue;
+      if (ft > 3.4 && y > msgTop - size * .5 && y < msgBot + size * .5) a *= .14;   // yazıyı örtmesin
+      var sharp = clamp((p.z - .46) / .2), flip = Math.abs(Math.cos(p.f)) * .75 + .25, sp = petalSpr[p.k], k = size / spriteR;
+      g.save(); g.translate(x, y); g.rotate(p.r); g.scale(k * flip, k);
+      if (sharp > 0) { g.globalAlpha = a * sharp; g.drawImage(sp, -sp.ox, -sp.oy + spriteR * .5); }
+      if (sharp < 1) { g.globalAlpha = a * (1 - sharp) * .8; g.drawImage(softPetal[p.k], -sp.ox, -sp.oy + spriteR * .5, sp.width, sp.height); }
+      g.restore();
+    }
+    g.globalAlpha = 1;
+  }
+
+  function finaleLights(dt) {
+    drawRush(dt);
+    g.globalCompositeOperation = 'lighter';
+    for (var i = 0; i < bokeh.length; i++) {
+      var b = bokeh[i], x = b.x * W + Math.sin(now * .21 + b.s) * 26 - par.x * b.r * 1.1, y = b.y * H + Math.cos(now * .17 + b.s) * 18;
+      g.globalAlpha = finE * b.a * (.6 + .4 * Math.sin(now * .7 + b.s * 2));
+      g.drawImage(flySpr, x - b.r, y - b.r, b.r * 2, b.r * 2);
+    }
+    g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+    drawFlies(ft, FIN.write, 0);
+  }
+
+  function aim(e) {
+    touch.x = e.clientX; touch.y = e.clientY;
+    par.tx = (e.clientX / W - .5) * 1.9; par.ty = (e.clientY / H - .5) * 1.6;
+  }
+  stage.addEventListener('pointerdown', function (e) {
+    if (!fin) return;
+    touch.down = true; aim(e);
+    for (var i = 0; i < 7; i++) {   // dokunulan yerden birkaç yaprak savrulur
+      spawn(false);
+      var p = petals[petals.length - 1];
+      p.x = e.clientX + (Math.random() - .5) * 26; p.y = e.clientY + (Math.random() - .5) * 26;
+      p.vx = (Math.random() - .35) * 70; p.vy = -8 + Math.random() * 40; p.life = 1;
+    }
+  });
+  stage.addEventListener('pointermove', function (e) { if (fin) aim(e); });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (n) { stage.addEventListener(n, function () { touch.down = false; }); });
+  // Telefonu hafifçe eğince sahne derinleşir (izin istemeyen cihazlarda)
+  var tilt0 = null;
+  window.addEventListener('deviceorientation', function (e) {
+    if (!fin || touch.down || e.gamma == null || e.beta == null) return;
+    if (!tilt0) tilt0 = { g: e.gamma, b: e.beta };
+    tilt0.g += (e.gamma - tilt0.g) * .004; tilt0.b += (e.beta - tilt0.b) * .004;
+    par.tx = Math.max(-1, Math.min(1, (e.gamma - tilt0.g) / 18)); par.ty = Math.max(-1, Math.min(1, (e.beta - tilt0.b) / 18));
+  });
+
+  /* ───────── Döngü ───────── */
+  var last = 0, startAt = 0, opened = false, primed = false, pace = .016, tuned = 0;
+  function frame(ms) {
+    requestAnimationFrame(frame);
+    if (!opened && primed) { last = 0; return; }   // kapı açılana dek sahne ilk karesinde bekler
+    primed = true;
+    var raw = last ? (ms - last) / 1000 : .016, dt = Math.min(.05, raw);
+    if (raw < .2) pace += (raw - pace) * .04;
+    if (pace > (fin ? .042 : .030) && Q > .75 && ms - tuned > 2500) { Q *= .86; tuned = ms; pace = .02; sizeScene(); }  // yavaş telefon
+    last = ms; now += dt;
+    var t = started ? now - startAt : 0, i;
+    gust = calm ? 0 : Math.sin(now * .42) * .6 + Math.sin(now * .97 + 1.3) * .4;
+
+    g.setTransform(D * Q, 0, 0, D * Q, 0, 0);
+    g.imageSmoothingQuality = 'high';
+    g.clearRect(0, 0, W, H);
+
+    if (gardenOn) {
+      it += dt * (hurry && it < IN.greet ? 2.8 : 1);
+      if (calm) it = Math.max(it, IN.ready);
+      if (started) leave = clamp(leave + dt / LEAVE);
+      if (it >= IN.greet) stage.classList.add('greet');
+      if (it >= IN.ready) ready();
+    }
+    var dark = gardenOn ? smooth((it - IN.dusk - 1.5) / (IN.duskDur - 1)) : 1;
+    drawMoon();
+    for (i = 0; i < twinkles.length; i++) {
+      var w = twinkles[i];
+      g.globalAlpha = dark * (.25 + .6 * (.5 + .5 * Math.sin(now * w.v + w.s)));
+      g.fillStyle = '#f0eafc';
+      g.beginPath(); g.arc(w.x, w.y, w.r, 0, TAU); g.fill();
+    }
+    if (dark >= 1) drawMeteors(dt);
+    if (gardenOn) {
+      drawGarden();
+      drawFlies(it, IN.write, leave);
+      g.globalAlpha = 1;
+      if (leave >= 1) { gardenOn = false; flies = []; textSpr = null; }
+    }
+    if (!fin && started && t > T.finale) startFinale();
+    if (fin) stepFinale(dt);
+    g.setTransform(D * Q, 0, 0, D * Q, 0, 0);
+
+    // buketin arkasındaki nefes alan ışık
+    g.globalAlpha = clamp((t - T.bloom) / 4) * (.30 + (calm ? 0 : .05 * Math.sin(t * .7)));
+    g.drawImage(glowSpr, OX - S * .95, OY - S * 1.62, S * 1.9, S * 1.9);
+    g.globalAlpha = 1;
+
+    g.save();
+    g.translate(OX - par.x * S * .05, OY - par.y * S * .02); g.scale(S, S); g.rotate(.045 + par.x * .012);
+    g.lineCap = 'round'; g.lineJoin = 'round';
+
+    var bowK = easeInOut(clamp((t - T.bow) / T.bowDur));
+    g.strokeStyle = '#b9788c';
+    for (i = 0; i < stems.length; i++) {
+      g.strokeStyle = i % 3 === 0 ? '#d9a0ae' : i % 3 === 1 ? '#a8687e' : '#c2899a';
+      drawStem(stems[i], t);
+    }
+    if (bowK > 0) drawTails(bowK);
+    for (i = 0; i < buds.length; i++) drawBud(buds[i], t);
+    for (i = 0; i < flowers.length; i++) drawFlower(flowers[i], t);
+    if (bowK > 0) drawBow(bowK);
+    g.restore();
+
+    if (fin) drawFront(dt);
+    drawPetals(dt, t);
+    if (fin) finaleLights(dt);
+  }
+
+  /* ───────── Müzik ───────── */
+  var wantSound = true;
+  function setVolume(v) { try { music.volume = v; } catch (e) {} }
+  function playMusic() {
+    if (!wantSound) return;
+    var p;
+    try { p = music.play(); } catch (e) { return; }
+    if (p && p.catch) p.catch(function () {
+      if (music.error) soundBtn.hidden = true;   // music.mp3 yoksa sayfa sessiz devam eder
+    });
+  }
+  function fadeIn() {
+    var t0 = Date.now();
+    var id = setInterval(function () {
+      var k = clamp((Date.now() - t0) / 1200);
+      setVolume(VOLUME * k);
+      if (k >= 1) clearInterval(id);
+    }, 60);
+  }
+  music.addEventListener('playing', function () { soundBtn.hidden = false; });
+
+  soundBtn.addEventListener('click', function (e) {
+    e.stopPropagation();
+    wantSound = !wantSound;
+    music.muted = !wantSound;
+    soundBtn.classList.toggle('muted', !wantSound);
+    soundBtn.setAttribute('aria-label', wantSound ? 'Sesi kapat' : 'Sesi aç');
+    if (wantSound && music.paused) playMusic();
+  });
+  // Tarayıcı ilk çalmayı engellerse sonraki dokunuşta yeniden dene
+  stage.addEventListener('click', function () { if (opened && music.paused) playMusic(); });
+  // Uygulamadan çıkınca sus, dönünce devam et
+  document.addEventListener('visibilitychange', function () {
+    if (!opened) return;
+    if (document.hidden) music.pause(); else playMusic();
+  });
+
+  /* ───────── Akış ─────────
+     0) Kapı: ilk dokunuşla müzik + bahçe
+     1) Bahçeye iniş, gece olur, ateşböcekleri "Merhaba Kevser" yazar
+     2) "Hediyeni görmek için dokun" (erken dokunuş açılışı hızlandırır)
+     3) Dokununca ateşböcekleri buketin doğacağı yere akar: sakura */
+  var readyAt = 0;
+  function ready() {
+    if (readyAt) return;
+    readyAt = Date.now();
+    stage.classList.add('ready');
+  }
+  function start() {
+    started = true;
+    startAt = now + (calm ? 0 : 1.0);  // dallar, ışıklar toplanırken başlar
+    if (Q < 1) { Q = 1; pace = .016; sizeScene(); }
+    if (music.paused) playMusic();
+    stage.classList.add('started');
+    if (calm) { startAt = now - T.finale - .1; leave = 1; }
+  }
+  $('gate').addEventListener('click', function (e) {
+    e.stopPropagation();
+    if (opened) return;
+    opened = true;
+    setVolume(0);
+    playMusic();                 // dokunuşun içinde: tarayıcılar sesi ancak böyle açar
+    fadeIn();
+    stage.classList.add('opened');
+  });
+  $('intro').addEventListener('click', function (e) {
+    e.stopPropagation();
+    if (music.paused) playMusic();
+    if (started) return;
+    if (!readyAt) { hurry = true; return; }
+    if (Date.now() - readyAt < 400) return;   // yanlışlıkla çift dokunuş
+    start();
+  });
+
+  layout();
+  requestAnimationFrame(frame);
+  var rz;
+  function onResize() {
+    clearTimeout(rz);
+    rz = setTimeout(function () {
+      if (stage.clientWidth !== W || stage.clientHeight !== H) layout();
+    }, 120);
+  }
+  window.addEventListener('resize', onResize);
+  window.addEventListener('orientationchange', onResize);
+})();
+</script>
+</body>
+</html>
